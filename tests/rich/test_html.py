@@ -292,32 +292,32 @@ def test_container(html, expected, name):
             "quote in a summary",
         ),
         (
-            '<table><tr><td>до<img src="https://e.com/a.png" alt="лого">после</td></tr>'
-            "</table>",
-            "<table><tbody><tr><td>до<tg-button type=\"url\" "
-            "url=\"https://e.com/a.png\">🖼️лого</tg-button>после"
+            '<table><tr><td>до<img src="https://e.com/a.png" alt="лого">'
+            "после</td></tr></table>",
+            '<table><tbody><tr><td>до<tg-button type="url" '
+            'url="https://e.com/a.png">🖼️лого</tg-button>после'
             "</td></tr></tbody></table>",
             "image in a cell is an icon with a link",
         ),
         (
             '<table><tr><td><img src="https://e.com/a.png"></td></tr></table>',
-            "<table><tbody><tr><td><tg-button type=\"url\" "
-            "url=\"https://e.com/a.png\">🖼️https://e.com/a.png"
+            '<table><tbody><tr><td><tg-button type="url" '
+            'url="https://e.com/a.png">🖼️https://e.com/a.png'
             "</tg-button></td></tr></tbody></table>",
             "image without alt shows its address",
         ),
         (
             '<table><tr><td><a href="https://e.com/x">'
             '<img src="https://e.com/a.png" alt="pic"></a></td></tr></table>',
-            "<table><tbody><tr><td><tg-button type=\"url\" "
-            "url=\"https://e.com/a.png\">🖼️pic</tg-button>"
+            '<table><tbody><tr><td><tg-button type="url" '
+            'url="https://e.com/a.png">🖼️pic</tg-button>'
             "</td></tr></tbody></table>",
             "image in a link in a cell is a button to the image",
         ),
         (
             '<details><summary>s <img src="https://e.com/a.png" alt="pic">'
             "</summary><p>x</p></details>",
-            "<details><summary>s <a href=\"https://e.com/a.png\">🖼️pic</a>"
+            '<details><summary>s <a href="https://e.com/a.png">🖼️pic</a>'
             "</summary><p>x</p></details>",
             "image in a summary",
         ),
@@ -376,7 +376,7 @@ def test_container(html, expected, name):
         ),
         (
             "<ol><li></li><li>a</li><li>b</li></ol>",
-            '<ol><li>\u200b</li><li>a</li><li>b</li></ol>',
+            "<ol><li>\u200b</li><li>a</li><li>b</li></ol>",
             "empty item of an ordered list stays with its number",
         ),
         (

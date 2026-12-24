@@ -93,7 +93,7 @@ def test_map_in_figure():
             "location": {"latitude": 1.5, "longitude": 2.0},
             "zoom": 3,
             "caption": {"text": "m"},
-        }
+        },
     ]
 
 

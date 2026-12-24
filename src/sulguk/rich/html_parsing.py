@@ -1,7 +1,6 @@
 import re
 from typing import Any, Optional
 
-
 ZERO_WIDTH_SPACE = "​"
 # carriage return, line feed, tab and space (not nbsp)
 HTML_SPACES_RE = re.compile("[\x0d\x0a\x09\x20]+")

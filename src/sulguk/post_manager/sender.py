@@ -15,8 +15,12 @@ logger = logging.getLogger(__name__)
 
 
 async def get_linked_message_chat(
-        bot: Bot, chat: Chat, message: Message,
-        pause: float = 1, interval: float = 10, retries: int = 10,
+    bot: Bot,
+    chat: Chat,
+    message: Message,
+    pause: float = 1,
+    interval: float = 10,
+    retries: int = 10,
 ) -> Optional[Message]:
     if not chat.linked_chat_id:
         return None
@@ -44,7 +48,9 @@ class EventListener:
 
 
 async def get_linked_message_polling(
-        bot: Bot, chat: Chat, message: Message,
+    bot: Bot,
+    chat: Chat,
+    message: Message,
 ) -> Optional[Message]:
     if not chat.linked_chat_id:
         return

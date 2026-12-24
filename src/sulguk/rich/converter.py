@@ -37,7 +37,9 @@ class RichConverter:
         return urllib.parse.urljoin(self._base_url, url)
 
     def flat_media(
-        self, elem: Element, nested: bool = False,
+        self,
+        elem: Element,
+        nested: bool = False,
     ) -> Tuple[str, Optional[str]]:
         """Text and link which stand for a media in a text-only element:
         the icon with ``alt`` or the address of the file. There is no link
@@ -71,7 +73,10 @@ class RichConverter:
     def is_button_url(self, url: str) -> bool:
         return url.startswith(("http://", "https://", "tg://"))
 
-    def cell_link(self, a: Element) -> Optional[Tuple[List[Element], str, str]]:
+    def cell_link(
+        self,
+        a: Element,
+    ) -> Optional[Tuple[List[Element], str, str]]:
         """Media, label and address of a link in a table cell, ``None`` if
         the address cannot be a url button (an anchor, mailto:, tel:)."""
         href = self.url(a.get("href", ""))
@@ -85,7 +90,7 @@ class RichConverter:
         """Programming language from a ``language-<name>`` class."""
         for cls in elem.get("class", "").split():
             if cls.startswith(LANG_CLASS_PREFIX):
-                return cls[len(LANG_CLASS_PREFIX):]
+                return cls[len(LANG_CLASS_PREFIX) :]
         return None
 
     def single_code(self, pre: Element) -> Optional[Element]:
@@ -195,7 +200,8 @@ class RichConverter:
         )
 
     def details_parts(
-        self, elem: Element,
+        self,
+        elem: Element,
     ) -> Tuple[Optional[Element], bool]:
         """``<summary>`` of ``<details>`` and whether the body has anything
         to show."""

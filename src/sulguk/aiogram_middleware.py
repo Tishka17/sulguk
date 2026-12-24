@@ -26,20 +26,26 @@ from aiogram.types import (
 try:
     from aiogram.methods import AnswerGuestQuery
 except ImportError:
+
     class AnswerGuestQuery(TelegramMethod):
         pass
+
 
 try:
     from aiogram.methods import SendMessageDraft
 except ImportError:
+
     class SendMessageDraft(TelegramMethod):
         pass
+
 
 try:
     from aiogram.methods import EditEphemeralMessageText
 except ImportError:
+
     class EditEphemeralMessageText(TelegramMethod):
         pass
+
 
 from sulguk.data import RICH_MODES, SULGUK_PARSE_MODE, RichMode
 from .rich.html import NormalizedHtml
@@ -50,6 +56,7 @@ logger = logging.getLogger(__name__)
 
 M = TypeVar("M", bound=TelegramMethod)
 Handler = Callable[[M, Bot], None]
+
 
 def _rich_send_methods() -> tuple:
     """Methods which send a new rich message."""
@@ -62,9 +69,9 @@ def _rich_send_methods() -> tuple:
 
 class AiogramSulgukMiddleware(BaseRequestMiddleware):
     def __init__(
-            self,
-            base_url: str | None = None,
-            rich: RichMode | None = None,
+        self,
+        base_url: str | None = None,
+        rich: RichMode | None = None,
     ) -> None:
         """Create the middleware.
 
@@ -100,10 +107,10 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
                 self.handlers[method] = self._process_rich_method
 
     async def __call__(
-            self,
-            make_request: NextRequestMiddlewareType[TelegramType],
-            bot: Bot,
-            method: TelegramMethod[TelegramType],
+        self,
+        make_request: NextRequestMiddlewareType[TelegramType],
+        bot: Bot,
+        method: TelegramMethod[TelegramType],
     ) -> Response[TelegramType]:
         handler = self.handlers.get(type(method), self._process_generic)
         handler(method, bot)
@@ -121,7 +128,9 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
                 self._rich,
             )
         result = transform_rich(
-            rich_message.html, mode=self._rich, base_url=self._base_url,
+            rich_message.html,
+            mode=self._rich,
+            base_url=self._base_url,
         )
         # InputRichMessage is frozen in aiogram, so a copy is made
         return rich_message.model_copy(
@@ -135,9 +144,9 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
             )
 
     def _process_edit_message_text(
-            self,
-            method: EditMessageText | EditEphemeralMessageText,
-            bot: Bot,
+        self,
+        method: EditMessageText | EditEphemeralMessageText,
+        bot: Bot,
     ) -> None:
         # getattr: old aiogram has no rich_message in EditMessageText
         rich_message = getattr(method, "rich_message", None)
@@ -151,7 +160,9 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
         method.rich_message = self._transform_rich_message(rich_message)
 
     def _process_inline_query_result(
-            self, method: InlineQueryResult, bot: Bot,
+        self,
+        method: InlineQueryResult,
+        bot: Bot,
     ) -> None:
         if isinstance(method, InlineQueryResultArticle):
             target = method.input_message_content
@@ -164,33 +175,45 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
         self._transform_text_caption(target, bot)
 
     def _process_answer_inline_query(
-            self, method: AnswerInlineQuery, bot: Bot,
+        self,
+        method: AnswerInlineQuery,
+        bot: Bot,
     ) -> None:
         for result in method.results:
             self._process_inline_query_result(result, bot)
 
     def _process_answer_web_app_query(
-            self, method: AnswerWebAppQuery, bot: Bot,
+        self,
+        method: AnswerWebAppQuery,
+        bot: Bot,
     ) -> None:
         self._process_inline_query_result(method.result, bot)
 
     def _process_answer_guest_query(
-            self, method: AnswerGuestQuery, bot: Bot,
+        self,
+        method: AnswerGuestQuery,
+        bot: Bot,
     ) -> None:
         self._process_inline_query_result(method.result, bot)
 
     def _process_send_message_draft(
-            self, method: SendMessageDraft, bot: Bot,
+        self,
+        method: SendMessageDraft,
+        bot: Bot,
     ) -> None:
         self._transform_text_caption(method, bot)
 
     def _process_edit_message_media(
-            self, method: EditMessageMedia, bot: Bot,
+        self,
+        method: EditMessageMedia,
+        bot: Bot,
     ) -> None:
         self._transform_text_caption(method.media, bot)
 
     def _process_send_media_group(
-            self, method: SendMediaGroup, bot: Bot,
+        self,
+        method: SendMediaGroup,
+        bot: Bot,
     ) -> None:
         for media in method.media:
             self._transform_text_caption(media, bot)
@@ -199,12 +222,16 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
         self._transform_poll(method, bot)
 
     def _process_generic(
-            self, method: Any, bot: Bot,
+        self,
+        method: Any,
+        bot: Bot,
     ) -> None:
         self._transform_text_caption(method, bot)
 
     def _transform_text_caption(
-            self, method: Any, bot: Bot,
+        self,
+        method: Any,
+        bot: Bot,
     ) -> None:
         if not self._is_parse_mode_supported(method, bot):
             return
@@ -234,7 +261,8 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
 
     def _transform_poll(self, method: SendPoll, bot: Bot):
         if not self._is_parse_mode_supported(
-                method, bot, "explanation_parse_mode"):
+            method, bot, "explanation_parse_mode"
+        ):
             return
 
         explanation_result = transform_html(
@@ -246,7 +274,8 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
         method.explanation_parse_mode = None
 
         if not self._is_parse_mode_supported(
-                method, bot, "question_parse_mode"):
+            method, bot, "question_parse_mode"
+        ):
             return
 
         question_result = transform_html(
@@ -258,7 +287,10 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
         method.question_parse_mode = None
 
     def _is_parse_mode_supported(
-        self, method: Any, bot: Bot, parse_mode_attr: str = "parse_mode",
+        self,
+        method: Any,
+        bot: Bot,
+        parse_mode_attr: str = "parse_mode",
     ) -> bool:
         parse_mode = getattr(method, parse_mode_attr, "")
         if isinstance(parse_mode, Default):

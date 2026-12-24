@@ -21,8 +21,8 @@ from aiogram.types import (
 )
 
 from sulguk import (
-    AiogramSulgukMiddleware,
     SULGUK_PARSE_MODE,
+    AiogramSulgukMiddleware,
     transform_rich,
 )
 
@@ -53,7 +53,9 @@ def edit(rich_message):
 def inline(rich_message):
     content = InputRichMessageContent(rich_message=rich_message)
     article = InlineQueryResultArticle(
-        id="1", title="t", input_message_content=content,
+        id="1",
+        title="t",
+        input_message_content=content,
     )
     return AnswerInlineQuery(inline_query_id="1", results=[article])
 
@@ -153,7 +155,9 @@ def test_mark_survives_model_copy(caplog):
     [
         pytest.param(None, transform_rich("a"), id="no-rich"),
         pytest.param(
-            "html", transform_rich("a", mode="blocks"), id="blocks",
+            "html",
+            transform_rich("a", mode="blocks"),
+            id="blocks",
         ),
         pytest.param(
             "html",
@@ -196,9 +200,7 @@ def test_ephemeral_rich_message_keeps_no_text(rich):
 
     assert method.text is None
     assert method.parse_mode is None
-    assert method.rich_message.html == (
-        "<p>a</p>" if rich else "<div>a</div>"
-    )
+    assert method.rich_message.html == ("<p>a</p>" if rich else "<div>a</div>")
 
 
 def test_plain_message_still_uses_entities():
@@ -226,6 +228,7 @@ def test_rich_requires_new_aiogram(monkeypatch, rich):
 
 def process_sulguk_default(method, **kwargs):
     """Bot with ``parse_mode=sulguk`` by default, as in real projects."""
+
     async def make_request(bot, method):
         return method
 
@@ -240,7 +243,8 @@ def process_sulguk_default(method, **kwargs):
 @pytest.mark.parametrize("rich", [None, "html", "blocks"])
 def test_edit_rich_message_keeps_no_text_and_parse_mode(rich):
     method = process_sulguk_default(
-        edit(InputRichMessage(html="<p>hi</p>")), rich=rich,
+        edit(InputRichMessage(html="<p>hi</p>")),
+        rich=rich,
     )
 
     assert method.text is None
@@ -258,7 +262,9 @@ def test_edit_rich_message_untouched_without_marker():
 
 def test_edit_text_still_uses_entities():
     method = EditMessageText(
-        chat_id=1, message_id=2, text="<b>x</b>",
+        chat_id=1,
+        message_id=2,
+        text="<b>x</b>",
     )
 
     process_sulguk_default(method, rich="html")

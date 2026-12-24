@@ -34,26 +34,32 @@ def test_compact():
     }
 
 
-@pytest.mark.parametrize("html, expected, name", [
-    ('<pre class="language-py">x</pre>', "py", "class"),
-    ('<pre class="a language-py b">x</pre>', "py", "many"),
-    ('<pre class="a">x</pre>', None, "other class"),
-    ("<pre>x</pre>", None, "no class"),
-    ('<pre class="language-">x</pre>', "", "empty name"),
-])
+@pytest.mark.parametrize(
+    "html, expected, name",
+    [
+        ('<pre class="language-py">x</pre>', "py", "class"),
+        ('<pre class="a language-py b">x</pre>', "py", "many"),
+        ('<pre class="a">x</pre>', None, "other class"),
+        ("<pre>x</pre>", None, "no class"),
+        ('<pre class="language-">x</pre>', "", "empty name"),
+    ],
+)
 def test_language(html, expected, name):
     assert converter().language(elem(html)) == expected
 
 
-@pytest.mark.parametrize("html, has_code, name", [
-    ("<pre><code>x</code></pre>", True, "only code"),
-    ("<pre>\n<code>x</code>\n</pre>", True, "spaces"),
-    ("<pre>t<code>x</code></pre>", False, "text before"),
-    ("<pre><code>x</code>t</pre>", False, "text after"),
-    ("<pre><code>x</code><code>y</code></pre>", False, "two codes"),
-    ("<pre><b>x</b></pre>", False, "other tag"),
-    ("<pre>x</pre>", False, "no code"),
-])
+@pytest.mark.parametrize(
+    "html, has_code, name",
+    [
+        ("<pre><code>x</code></pre>", True, "only code"),
+        ("<pre>\n<code>x</code>\n</pre>", True, "spaces"),
+        ("<pre>t<code>x</code></pre>", False, "text before"),
+        ("<pre><code>x</code>t</pre>", False, "text after"),
+        ("<pre><code>x</code><code>y</code></pre>", False, "two codes"),
+        ("<pre><b>x</b></pre>", False, "other tag"),
+        ("<pre>x</pre>", False, "no code"),
+    ],
+)
 def test_single_code(html, has_code, name):
     pre = elem(html)
     code = converter().single_code(pre)
@@ -63,14 +69,17 @@ def test_single_code(html, has_code, name):
         assert code is None
 
 
-@pytest.mark.parametrize("base_url, url, expected, name", [
-    (None, "/a", "/a", "no base"),
-    ("https://e.com/x/", "a", "https://e.com/x/a", "relative"),
-    ("https://e.com/x/", "/a", "https://e.com/a", "root"),
-    ("https://e.com/", "https://o.com/a", "https://o.com/a", "absolute"),
-    ("https://e.com/", "#top", "#top", "anchor"),
-    (None, "#top", "#top", "anchor without base"),
-])
+@pytest.mark.parametrize(
+    "base_url, url, expected, name",
+    [
+        (None, "/a", "/a", "no base"),
+        ("https://e.com/x/", "a", "https://e.com/x/a", "relative"),
+        ("https://e.com/x/", "/a", "https://e.com/a", "root"),
+        ("https://e.com/", "https://o.com/a", "https://o.com/a", "absolute"),
+        ("https://e.com/", "#top", "#top", "anchor"),
+        (None, "#top", "#top", "anchor without base"),
+    ],
+)
 def test_url(base_url, url, expected, name):
     assert converter(base_url).url(url) == expected
 

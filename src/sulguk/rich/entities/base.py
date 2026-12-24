@@ -39,7 +39,8 @@ class RichText(RichEntity):
         raise NotImplementedError
 
     def collapse(
-        self, at_space: bool,
+        self,
+        at_space: bool,
     ) -> Tuple[Optional["RichText"], bool]:
         """Remove spaces after a space, a line break or the text start.
 

@@ -38,8 +38,6 @@ class TableBlock(RichBlock):
         return [sum(cell.width() for cell in row) for row in self.cells]
 
     def text_length(self) -> int:
-        cells = sum(
-            cell.text_length() for row in self.cells for cell in row
-        )
+        cells = sum(cell.text_length() for row in self.cells for cell in row)
         caption = self.caption.length() if self.caption is not None else 0
         return cells + caption

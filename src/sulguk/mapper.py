@@ -90,7 +90,11 @@ class Mapper:
         update_map(("html", "body"), group_f)
         update_map(
             (
-                "head", "script", "style", "template", "title",
+                "head",
+                "script",
+                "style",
+                "template",
+                "title",
                 "noscript",
             ),
             self._adapt_factory(Stub),

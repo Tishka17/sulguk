@@ -35,7 +35,5 @@ class ListBlock(RichBlock):
 
     def text_length(self) -> int:
         return sum(
-            block.text_length()
-            for item in self.items
-            for block in item.blocks
+            block.text_length() for item in self.items for block in item.blocks
         )

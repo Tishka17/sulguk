@@ -78,15 +78,26 @@ def one_button(html):
         ),
         (
             "<blockquote><p>a</p><hr><p>b</p></blockquote>",
-            [{"type": "blockquote",
-              "blocks": [para("a"), para("──────────"), para("b")]}],
+            [
+                {
+                    "type": "blockquote",
+                    "blocks": [para("a"), para("──────────"), para("b")],
+                }
+            ],
             "divider in a quote is a line of text",
         ),
         (
             "<blockquote><p>p</p><footer>f</footer></blockquote>",
-            [{"type": "blockquote",
-              "blocks": [para("p"), para("──────────"),
-                         {"type": "footer", "text": "f"}]}],
+            [
+                {
+                    "type": "blockquote",
+                    "blocks": [
+                        para("p"),
+                        para("──────────"),
+                        {"type": "footer", "text": "f"},
+                    ],
+                }
+            ],
             "footer in a quote gets a line before it",
         ),
         (
@@ -141,7 +152,7 @@ def one_button(html):
                     "summary": "s",
                     "is_open": True,
                     "blocks": [para("c"), para("d")],
-                }
+                },
             ],
             "details",
         ),
@@ -299,9 +310,9 @@ def item(*blocks, **extra):
                         item(
                             para("a"),
                             {"type": "list", "items": [item(para("n"))]},
-                        )
+                        ),
                     ],
-                }
+                },
             ],
             "nested",
         ),
@@ -315,7 +326,7 @@ def item(*blocks, **extra):
                         item(para("done"), has_checkbox=True, is_checked=True),
                         item(para("todo"), has_checkbox=True),
                     ],
-                }
+                },
             ],
             "checkboxes",
         ),
@@ -328,7 +339,7 @@ def item(*blocks, **extra):
                         item(para("x"), value=1, type="1"),
                         item(para("y"), value=2, type="1"),
                     ],
-                }
+                },
             ],
             "ordered numbered",
         ),
@@ -341,7 +352,7 @@ def item(*blocks, **extra):
                         item(para("x"), value=1, type="I"),
                         item(para("y"), value=2, type="I"),
                     ],
-                }
+                },
             ],
             "ordered type has values",
         ),
@@ -357,7 +368,7 @@ def item(*blocks, **extra):
                             is_checked=True,
                         ),
                     ],
-                }
+                },
             ],
             "checkbox only item",
         ),
@@ -365,15 +376,23 @@ def item(*blocks, **extra):
         ("<ol><li></li></ol>", [], "empty ol item"),
         (
             "<ol><li></li><li>a</li></ol>",
-            [{
-                "type": "list",
-                "items": [
-                    item({"type": "paragraph", "text": "​"},
-                         value=1, type="1"),
-                    item({"type": "paragraph", "text": "a"},
-                         value=2, type="1"),
-                ],
-            }],
+            [
+                {
+                    "type": "list",
+                    "items": [
+                        item(
+                            {"type": "paragraph", "text": "​"},
+                            value=1,
+                            type="1",
+                        ),
+                        item(
+                            {"type": "paragraph", "text": "a"},
+                            value=2,
+                            type="1",
+                        ),
+                    ],
+                }
+            ],
             "empty item stays with its number",
         ),
     ],
@@ -419,7 +438,7 @@ def test_button_row():
                 {"text": "c", "callback_data": "cb"},
                 {"text": "d", "disabled": {}},
             ],
-        }
+        },
     ]
 
 
@@ -571,7 +590,7 @@ def test_empty_blocks_are_dropped(html):
                         "text": "Send",
                         "callback_data": "submit",
                     },
-                }
+                },
             ),
             "submit",
         ),
@@ -584,7 +603,7 @@ def test_empty_blocks_are_dropped(html):
                         "text": "Go",
                         "callback_data": "go",
                     },
-                }
+                },
             ),
             "button name",
         ),
@@ -601,7 +620,7 @@ def test_empty_blocks_are_dropped(html):
                         },
                     },
                     " b",
-                ]
+                ],
             ),
             "no value",
         ),
@@ -656,7 +675,7 @@ def test_input_button(html, expected, name):
                 {
                     "type": "photo",
                     "photo": {"type": "photo", "media": "https://e.com/a.png"},
-                }
+                },
             ],
             "media",
         ),
@@ -741,7 +760,7 @@ def test_summary_outside_of_details_is_a_paragraph():
             button_row(
                 '<tg-button type="url" style="primary"'
                 ' url="https://e.com">u</tg-button>'
-                '<tg-button type="disabled">d</tg-button>'
+                '<tg-button type="disabled">d</tg-button>',
             ),
             "Buttons",
             "buttons",

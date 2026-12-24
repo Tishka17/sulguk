@@ -5,6 +5,7 @@ are produced here. We only normalize the input: unknown attributes are
 dropped, non-Telegram tags are mapped to supported ones, ``base_url`` is
 applied, text is escaped and whitespace is collapsed like a browser does.
 """
+
 from html import escape
 from typing import Optional
 
@@ -14,15 +15,21 @@ from sulguk.data import LANG_CLASS_PREFIX
 from sulguk.wrapper import parse_html
 from .converter import RichConverter
 from .dom import children, plain_text, pre_text
+from .html_parsing import (
+    BUTTON_LIKE_INPUT_TYPES,
+    HTML_SPACE_CHARS,
+    ZERO_WIDTH_SPACE,
+    collapse_html_spaces,
+)
 from .tags import (
     AUTHOR_PARENTS,
     CONTAINER_TAGS,
     DROPPED_TAGS,
     EMPTY_BLOCK_TAGS,
     FLAT_BLOCKS,
-    LIST_INDENT,
     HTML_BLOCK_TAGS,
     HTML_TRANSPARENT_TAGS,
+    LIST_INDENT,
     MEDIA_ICONS,
     PLAIN_TAGS,
     QUOTE_MARK,
@@ -31,12 +38,6 @@ from .tags import (
     TAG_ATTRS,
     VISIBLE_EMPTY_TAGS,
     VOID_TAGS,
-)
-from .html_parsing import (
-    BUTTON_LIKE_INPUT_TYPES,
-    HTML_SPACE_CHARS,
-    ZERO_WIDTH_SPACE,
-    collapse_html_spaces,
 )
 
 
@@ -81,7 +82,10 @@ class HtmlRenderer(RichConverter):
         self._out.append(escape(text, quote=False))
 
     def _open(
-        self, tag: str, attrs: dict[str, str], self_closing: bool = False,
+        self,
+        tag: str,
+        attrs: dict[str, str],
+        self_closing: bool = False,
     ) -> None:
         parts = [tag]
         for key, value in attrs.items():
@@ -118,7 +122,10 @@ class HtmlRenderer(RichConverter):
     # ---- elements
 
     def _visit(
-        self, elem: Element, parent_tag: Optional[str], pre: bool,
+        self,
+        elem: Element,
+        parent_tag: Optional[str],
+        pre: bool,
     ) -> None:
         tag = str(elem.tag)
         if tag in DROPPED_TAGS:
@@ -249,8 +256,12 @@ class HtmlRenderer(RichConverter):
         )
 
     def _visit_container(self, elem: Element, pre: bool) -> None:
-        if elem.tag in CONTAINER_TAGS and self._is_blank(elem) and not any(
-            child.tag in HTML_BLOCK_TAGS for child in children(elem)
+        if (
+            elem.tag in CONTAINER_TAGS
+            and self._is_blank(elem)
+            and not any(
+                child.tag in HTML_BLOCK_TAGS for child in children(elem)
+            )
         ):
             # an empty container is skipped, it also separates its
             # neighbours as in the ``blocks`` mode
@@ -260,9 +271,8 @@ class HtmlRenderer(RichConverter):
             return
         # as in the old mode, neighbour containers are lines of one block,
         # only a real <p> is a paragraph of its own
-        if (
-            self._out[-1:] == ["</p>"]
-            and self._is_text_container(elem.getprevious())
+        if self._out[-1:] == ["</p>"] and self._is_text_container(
+            elem.getprevious()
         ):
             self._out.pop()
             self._out.append("<br>")
@@ -302,7 +312,10 @@ class HtmlRenderer(RichConverter):
         tail_code = self.code_before_text(elem)
         if tail_code is not None:
             self._visit_code(
-                tail_code, "pre", pre=True, lang=self.language(elem),
+                tail_code,
+                "pre",
+                pre=True,
+                lang=self.language(elem),
             )
             self._out.append("</pre>")
             self._at_boundary = True

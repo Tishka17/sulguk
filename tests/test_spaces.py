@@ -46,18 +46,21 @@ PRE_P_HTML = "<p>1</p>\n<pre>\n    2</pre>"
 PRE_P_PLAIN = "1\n\n    2\n\n"
 
 
-@pytest.mark.parametrize("html, plain, name", [
-    (SPACES_SPAN_HTML, SPACES_SPAN_PLAIN, "span"),
-    (PARAGRAPH_HTML, PARAGRAPH_PLAIN, "p"),
-    (HEADERS_HTML, HEADERS_PLAIN, "h"),
-    (BR_HTML, BR_PLAIN, "br"),
-    (SPACES_HTML_1, SPACES_PLAIN_1, "space1"),
-    (SPACES_HTML_2, SPACES_PLAIN_2, "space2"),
-    (SPACES_HTML_3, SPACES_PLAIN_3, "space3"),
-    (SPACES_HTML_4, SPACES_PLAIN_4, "space4"),
-    (PRE_HTML, PRE_PLAIN, "pre"),
-    (PRE_P_HTML, PRE_P_PLAIN, "pre p"),
-])
+@pytest.mark.parametrize(
+    "html, plain, name",
+    [
+        (SPACES_SPAN_HTML, SPACES_SPAN_PLAIN, "span"),
+        (PARAGRAPH_HTML, PARAGRAPH_PLAIN, "p"),
+        (HEADERS_HTML, HEADERS_PLAIN, "h"),
+        (BR_HTML, BR_PLAIN, "br"),
+        (SPACES_HTML_1, SPACES_PLAIN_1, "space1"),
+        (SPACES_HTML_2, SPACES_PLAIN_2, "space2"),
+        (SPACES_HTML_3, SPACES_PLAIN_3, "space3"),
+        (SPACES_HTML_4, SPACES_PLAIN_4, "space4"),
+        (PRE_HTML, PRE_PLAIN, "pre"),
+        (PRE_P_HTML, PRE_P_PLAIN, "pre p"),
+    ],
+)
 def test_spaces(html, plain, name):
     result = transform_html(html)
     assert result.text == plain, (

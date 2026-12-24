@@ -20,28 +20,35 @@ class EditArgs:
 
 
 def init_parser():
-    root = ArgumentParser(prog='Sulguk message manager')
+    root = ArgumentParser(prog="Sulguk message manager")
     subparsers = root.add_subparsers(dest="command")
     sender = subparsers.add_parser("send")
     sender.add_argument(
-        "destination", type=parse_link,
+        "destination",
+        type=parse_link,
     )
     sender.add_argument(
-        "file", nargs='+',
+        "file",
+        nargs="+",
     )
     sender.add_argument(
-        "-m", "--mode", choices=["poll", "getChat"],
+        "-m",
+        "--mode",
+        choices=["poll", "getChat"],
         default="poll",
     )
     sender.add_argument(
-        "--base-url", default=None,
+        "--base-url",
+        default=None,
     )
     editor = subparsers.add_parser("edit")
     editor.add_argument(
-        "--base-url", default=None,
+        "--base-url",
+        default=None,
     )
     editor.add_argument(
-        "destination", type=parse_link,
+        "destination",
+        type=parse_link,
     )
     editor.add_argument(
         "file",

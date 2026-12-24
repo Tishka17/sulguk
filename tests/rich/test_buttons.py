@@ -36,96 +36,102 @@ def test_style():
     }
 
 
-@pytest.mark.parametrize("attrs, expected, name", [
-    (
-        {"type": "url", "url": "/x"},
-        {"url": "https://e.com/x"},
-        "url",
-    ),
-    (
-        {"type": "callback_data", "data": "cb"},
-        {"callback_data": "cb"},
-        "callback data",
-    ),
-    (
-        {"type": "web_app", "url": "/app"},
-        {"web_app": {"url": "https://e.com/app"}},
-        "web app",
-    ),
-    (
-        {
-            "type": "login_url",
-            "url": "/login",
-            "forward-text": "f",
-            "bot-username": "bot",
-            "request-write-access": "",
-        },
-        {
-            "login_url": {
-                "url": "https://e.com/login",
-                "forward_text": "f",
-                "bot_username": "bot",
-                "request_write_access": True,
+@pytest.mark.parametrize(
+    "attrs, expected, name",
+    [
+        (
+            {"type": "url", "url": "/x"},
+            {"url": "https://e.com/x"},
+            "url",
+        ),
+        (
+            {"type": "callback_data", "data": "cb"},
+            {"callback_data": "cb"},
+            "callback data",
+        ),
+        (
+            {"type": "web_app", "url": "/app"},
+            {"web_app": {"url": "https://e.com/app"}},
+            "web app",
+        ),
+        (
+            {
+                "type": "login_url",
+                "url": "/login",
+                "forward-text": "f",
+                "bot-username": "bot",
+                "request-write-access": "",
             },
-        },
-        "login url",
-    ),
-    (
-        {"type": "login_url", "url": "https://e.com"},
-        {"login_url": {"url": "https://e.com"}},
-        "login url minimal",
-    ),
-    (
-        {"type": "switch_inline_query", "query": "q"},
-        {"switch_inline_query": "q"},
-        "switch inline",
-    ),
-    (
-        {"type": "switch_inline_query_current_chat", "query": "q"},
-        {"switch_inline_query_current_chat": "q"},
-        "switch current",
-    ),
-    (
-        {
-            "type": "switch_inline_query_chosen_chat",
-            "query": "q",
-            "allow-user-chats": "",
-            "allow-channel-chats": "",
-        },
-        {
-            "switch_inline_query_chosen_chat": {
+            {
+                "login_url": {
+                    "url": "https://e.com/login",
+                    "forward_text": "f",
+                    "bot_username": "bot",
+                    "request_write_access": True,
+                },
+            },
+            "login url",
+        ),
+        (
+            {"type": "login_url", "url": "https://e.com"},
+            {"login_url": {"url": "https://e.com"}},
+            "login url minimal",
+        ),
+        (
+            {"type": "switch_inline_query", "query": "q"},
+            {"switch_inline_query": "q"},
+            "switch inline",
+        ),
+        (
+            {"type": "switch_inline_query_current_chat", "query": "q"},
+            {"switch_inline_query_current_chat": "q"},
+            "switch current",
+        ),
+        (
+            {
+                "type": "switch_inline_query_chosen_chat",
                 "query": "q",
-                "allow_user_chats": True,
-                "allow_channel_chats": True,
+                "allow-user-chats": "",
+                "allow-channel-chats": "",
             },
-        },
-        "chosen chat",
-    ),
-    (
-        {"type": "switch_inline_query_chosen_chat"},
-        {"switch_inline_query_chosen_chat": {"query": ""}},
-        "chosen chat empty query",
-    ),
-    (
-        {"type": "copy_text", "text": "t"},
-        {"copy_text": {"text": "t"}},
-        "copy text",
-    ),
-    ({"type": "disabled"}, {"disabled": {}}, "disabled"),
-])
+            {
+                "switch_inline_query_chosen_chat": {
+                    "query": "q",
+                    "allow_user_chats": True,
+                    "allow_channel_chats": True,
+                },
+            },
+            "chosen chat",
+        ),
+        (
+            {"type": "switch_inline_query_chosen_chat"},
+            {"switch_inline_query_chosen_chat": {"query": ""}},
+            "chosen chat empty query",
+        ),
+        (
+            {"type": "copy_text", "text": "t"},
+            {"copy_text": {"text": "t"}},
+            "copy text",
+        ),
+        ({"type": "disabled"}, {"disabled": {}}, "disabled"),
+    ],
+)
 def test_action(attrs, expected, name):
     assert button(attrs) == {"text": "b", **expected}
 
 
-@pytest.mark.parametrize("attrs, message, name", [
-    ({}, "Unknown <tg-button> type", "no type"),
-    ({"type": "x"}, "Unknown <tg-button> type", "type"),
-    (
-        {"type": "disabled", "style": "x"},
-        "Unknown button style",
-        "style",
-    ),
-])
+@pytest.mark.parametrize(
+    "attrs, message, name",
+    [
+        ({}, "Unknown <tg-button> type", "no type"),
+        ({"type": "x"}, "Unknown <tg-button> type", "type"),
+        (
+            {"type": "disabled", "style": "x"},
+            "Unknown button style",
+            "style",
+        ),
+    ],
+)
 def test_errors(attrs, message, name):
     with pytest.raises(ValueError, match=message):
         button(attrs)

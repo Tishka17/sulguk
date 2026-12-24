@@ -56,7 +56,8 @@ class RichTextList(RichText):
         return stripped.merged()
 
     def collapse(
-        self, at_space: bool,
+        self,
+        at_space: bool,
     ) -> Tuple["RichTextList", bool]:  # type: ignore[override]
         parts = []
         for part in self.parts:

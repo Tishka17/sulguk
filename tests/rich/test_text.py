@@ -5,10 +5,12 @@ from sulguk.rich.entities import FormattedText, RichTextList, Text
 
 def texts(*items):
     """Inline items: a string is a text, a list is a bold text."""
-    return RichTextList([
-        Text(item) if isinstance(item, str) else bold(*item)
-        for item in items
-    ])
+    return RichTextList(
+        [
+            Text(item) if isinstance(item, str) else bold(*item)
+            for item in items
+        ]
+    )
 
 
 def bold(*items):
@@ -23,49 +25,58 @@ def bold_dict(text):
     return {"type": "bold", "text": text}
 
 
-@pytest.mark.parametrize("items, expected, name", [
-    ([], "", "empty"),
-    ([""], "", "empty string"),
-    (["a"], "a", "one string"),
-    (["a", "b"], "ab", "strings are merged"),
-    (["a", ["b"], "c"], ["a", bold_dict("b"), "c"], "mixed"),
-    ([["b"]], bold_dict("b"), "one item is not a list"),
-    ([["a", "b"]], bold_dict("ab"), "nested strings are merged"),
-    ([["a", ["b"]]], bold_dict(["a", bold_dict("b")]), "nested"),
-])
+@pytest.mark.parametrize(
+    "items, expected, name",
+    [
+        ([], "", "empty"),
+        ([""], "", "empty string"),
+        (["a"], "a", "one string"),
+        (["a", "b"], "ab", "strings are merged"),
+        (["a", ["b"], "c"], ["a", bold_dict("b"), "c"], "mixed"),
+        ([["b"]], bold_dict("b"), "one item is not a list"),
+        ([["a", "b"]], bold_dict("ab"), "nested strings are merged"),
+        ([["a", ["b"]]], bold_dict(["a", bold_dict("b")]), "nested"),
+    ],
+)
 def test_shape(items, expected, name):
     result = clean(*items)
     assert result == expected, f"Expected {expected!r}, but got {result!r}"
 
 
-@pytest.mark.parametrize("items, expected, name", [
-    ([" a"], "a", "start"),
-    (["a "], "a", "end"),
-    (["  "], "", "only spaces"),
-    (["a ", " b"], "a b", "between strings"),
-    (["a ", [" b"]], ["a ", bold_dict("b")], "in wrapper"),
-    (["a", [" b"]], ["a", bold_dict(" b")], "kept"),
-    ([["a "], " b"], [bold_dict("a "), "b"], "after wrapper"),
-    (["a\n", " b"], "a\nb", "after line break"),
-    (["\n", " a"], "\na", "line break at start"),
-])
+@pytest.mark.parametrize(
+    "items, expected, name",
+    [
+        ([" a"], "a", "start"),
+        (["a "], "a", "end"),
+        (["  "], "", "only spaces"),
+        (["a ", " b"], "a b", "between strings"),
+        (["a ", [" b"]], ["a ", bold_dict("b")], "in wrapper"),
+        (["a", [" b"]], ["a", bold_dict(" b")], "kept"),
+        ([["a "], " b"], [bold_dict("a "), "b"], "after wrapper"),
+        (["a\n", " b"], "a\nb", "after line break"),
+        (["\n", " a"], "\na", "line break at start"),
+    ],
+)
 def test_spaces(items, expected, name):
     result = clean(*items)
     assert result == expected, f"Expected {expected!r}, but got {result!r}"
 
 
-@pytest.mark.parametrize("items, expected, name", [
-    ([[]], "", "empty wrapper"),
-    ([[" "]], "", "wrapper of spaces"),
-    (["a", []], "a", "empty wrapper after text"),
-    (["a ", [" "]], "a", "spaces before empty"),
-    ([[[" "]], "a"], "a", "empty wrapper in wrapper"),
-    (
-        ["a", ["b ", [" "]]],
-        ["a", bold_dict("b")],
-        "trailing in wrappers",
-    ),
-])
+@pytest.mark.parametrize(
+    "items, expected, name",
+    [
+        ([[]], "", "empty wrapper"),
+        ([[" "]], "", "wrapper of spaces"),
+        (["a", []], "a", "empty wrapper after text"),
+        (["a ", [" "]], "a", "spaces before empty"),
+        ([[[" "]], "a"], "a", "empty wrapper in wrapper"),
+        (
+            ["a", ["b ", [" "]]],
+            ["a", bold_dict("b")],
+            "trailing in wrappers",
+        ),
+    ],
+)
 def test_empty_wrappers(items, expected, name):
     result = clean(*items)
     assert result == expected, f"Expected {expected!r}, but got {result!r}"

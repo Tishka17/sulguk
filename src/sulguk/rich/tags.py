@@ -9,7 +9,13 @@ converter, so every converter has its own section below.
 # tags which content is never shown
 DROPPED_TAGS = frozenset(
     {
-        "head", "script", "style", "template", "title", "meta", "link",
+        "head",
+        "script",
+        "style",
+        "template",
+        "title",
+        "meta",
+        "link",
         "noscript",
     },
 )
@@ -26,8 +32,16 @@ BLOCK_CONTAINERS = CONTAINER_TAGS | {"html", "body"}
 # tags which can only be separate blocks, not a part of inline text
 SEPARATE_BLOCKS = frozenset(
     {
-        "img", "video", "audio", "tg-document", "figure", "tg-map",
-        "tg-collage", "tg-slideshow", "aside", "tg-button-row",
+        "img",
+        "video",
+        "audio",
+        "tg-document",
+        "figure",
+        "tg-map",
+        "tg-collage",
+        "tg-slideshow",
+        "aside",
+        "tg-button-row",
         "tg-thinking",
     },
 )
@@ -90,7 +104,8 @@ RULE = "─" * 10
 # paragraph, a container, a divider (the line above), a footer, a formula,
 # ``<details>`` with its ``<summary>``
 FLAT_BLOCKS = (
-    HEADING_TAGS | CONTAINER_TAGS
+    HEADING_TAGS
+    | CONTAINER_TAGS
     | {"p", "footer", "hr", "tg-math-block", "details", "summary"}
 )
 # Everything there which starts a line of its own, see ``line_after``
@@ -99,15 +114,46 @@ FLAT_LINES = FLAT_BLOCKS | {"blockquote", "pre", "ul", "ol"}
 # ---- html
 
 # Tags which Telegram knows and which have no attributes to keep.
-PLAIN_TAGS = frozenset(
-    {
-        "b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "mark",
-        "sub", "sup", "tg-spoiler", "p", "footer", "hr", "ul", "aside",
-        "summary", "figure", "figcaption", "table", "thead", "tbody",
-        "tfoot", "tr", "caption", "tg-math", "tg-math-block", "tg-thinking",
-        "br", "tg-collage", "tg-slideshow",
-    },
-) | HEADING_TAGS
+PLAIN_TAGS = (
+    frozenset(
+        {
+            "b",
+            "strong",
+            "i",
+            "em",
+            "u",
+            "ins",
+            "s",
+            "strike",
+            "del",
+            "mark",
+            "sub",
+            "sup",
+            "tg-spoiler",
+            "p",
+            "footer",
+            "hr",
+            "ul",
+            "aside",
+            "summary",
+            "figure",
+            "figcaption",
+            "table",
+            "thead",
+            "tbody",
+            "tfoot",
+            "tr",
+            "caption",
+            "tg-math",
+            "tg-math-block",
+            "tg-thinking",
+            "br",
+            "tg-collage",
+            "tg-slideshow",
+        },
+    )
+    | HEADING_TAGS
+)
 
 CELL_ATTRS = frozenset({"align", "valign", "colspan", "rowspan"})
 
@@ -139,16 +185,37 @@ VOID_TAGS = frozenset({"br", "hr", "img", "input", "tg-map"})
 # containers
 HTML_TRANSPARENT_TAGS = TRANSPARENT_TAGS | {"html", "body"}
 # containers become paragraphs unless they contain blocks
-HTML_BLOCK_TAGS = CONTAINER_TAGS | HEADING_TAGS | {
-    "p", "footer", "ul", "ol", "li", "blockquote", "aside", "details",
-    "table", "pre", "figure", "hr", "tg-collage", "tg-slideshow", "tg-map",
-    "tg-math-block", "tg-button-row",
-}
+HTML_BLOCK_TAGS = (
+    CONTAINER_TAGS
+    | HEADING_TAGS
+    | {
+        "p",
+        "footer",
+        "ul",
+        "ol",
+        "li",
+        "blockquote",
+        "aside",
+        "details",
+        "table",
+        "pre",
+        "figure",
+        "hr",
+        "tg-collage",
+        "tg-slideshow",
+        "tg-map",
+        "tg-math-block",
+        "tg-button-row",
+    }
+)
 
 # Blocks which the ``blocks`` mode drops when there is nothing in them
-EMPTY_BLOCK_TAGS = frozenset(
-    {"blockquote", "ul", "ol", "li", "p", "footer"},
-) | HEADING_TAGS
+EMPTY_BLOCK_TAGS = (
+    frozenset(
+        {"blockquote", "ul", "ol", "li", "p", "footer"},
+    )
+    | HEADING_TAGS
+)
 
 # tags which are shown even without any text inside
 VISIBLE_EMPTY_TAGS = frozenset(

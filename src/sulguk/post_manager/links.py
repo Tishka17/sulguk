@@ -75,9 +75,9 @@ def unparse_link(link: Link) -> str:
 
 
 def make_link(
-        chat: Chat,
-        message: Optional[Message] = None,
-        comment: Optional[Message] = None,
+    chat: Chat,
+    message: Optional[Message] = None,
+    comment: Optional[Message] = None,
 ) -> Link:
     link = Link(
         group_id=chat.username,

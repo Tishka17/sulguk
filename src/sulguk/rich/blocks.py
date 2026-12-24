@@ -20,6 +20,7 @@ texts (strings and formatted texts) with spaces left as they are in HTML.
 elements are converted to blocks by the ``_block_*`` methods, and blocks
 know how to make the dicts of Telegram.
 """
+
 import posixpath
 import re
 import urllib.parse
@@ -74,14 +75,20 @@ from .entities import (
     UrlAction,
     WebAppAction,
 )
+from .html_parsing import (
+    BUTTON_LIKE_INPUT_TYPES,
+    ZERO_WIDTH_SPACE,
+    collapse_html_spaces,
+    parse_int_attr,
+)
 from .tags import (
     BLOCK_CONTAINERS,
     CONTAINER_TAGS,
     DROPPED_TAGS,
     FLAT_BLOCKS,
-    LIST_INDENT,
     FORMAT_TAGS,
     HEADING_TAGS,
+    LIST_INDENT,
     MEDIA_KINDS,
     OL_TYPES,
     QUOTE_MARK,
@@ -90,12 +97,6 @@ from .tags import (
     TABLE_INLINE_TAGS,
     TABLE_SECTIONS,
     TRANSPARENT_TAGS,
-)
-from .html_parsing import (
-    BUTTON_LIKE_INPUT_TYPES,
-    ZERO_WIDTH_SPACE,
-    collapse_html_spaces,
-    parse_int_attr,
 )
 
 BUTTON_ALIGNS = ("left", "center", "right")
@@ -263,7 +264,9 @@ class BlocksConverter(RichConverter):
         return [FormattedText(type_, RichTextList(inner), extra)]
 
     def _inline_children(
-        self, elem: Element, skip: Optional[Element] = None,
+        self,
+        elem: Element,
+        skip: Optional[Element] = None,
     ) -> Items:
         items = self._text(elem.text)
         for child in children(elem):
@@ -273,7 +276,9 @@ class BlocksConverter(RichConverter):
         return items
 
     def rich(
-        self, elem: Optional[Element], skip: Optional[Element] = None,
+        self,
+        elem: Optional[Element],
+        skip: Optional[Element] = None,
     ) -> RichTextList:
         """Final rich text of the element content, empty if there is none."""
         if elem is None:
@@ -538,7 +543,9 @@ class BlocksConverter(RichConverter):
         return self._make_button(elem.attrib, self.rich(elem))
 
     def _make_button(
-        self, attrs: Mapping[str, str], text: RichTextList,
+        self,
+        attrs: Mapping[str, str],
+        text: RichTextList,
     ) -> Button:
         """Button of ``RichMessageButton`` shape."""
         style = attrs.get("style")
@@ -575,24 +582,28 @@ class BlocksConverter(RichConverter):
         )
 
     def _action_switch_inline_query(
-        self, attrs: Mapping[str, str],
+        self,
+        attrs: Mapping[str, str],
     ) -> ButtonAction:
         return SwitchInlineQueryAction(attrs.get("query", ""))
 
     def _action_switch_inline_query_current_chat(
-        self, attrs: Mapping[str, str],
+        self,
+        attrs: Mapping[str, str],
     ) -> ButtonAction:
         return SwitchInlineQueryCurrentChatAction(attrs.get("query", ""))
 
     def _action_switch_inline_query_chosen_chat(
-        self, attrs: Mapping[str, str],
+        self,
+        attrs: Mapping[str, str],
     ) -> ButtonAction:
         allowed = {
             f"allow_{chat}_chats": f"allow-{chat}-chats" in attrs
             for chat in _CHAT_KINDS
         }
         return SwitchInlineQueryChosenChatAction(
-            attrs.get("query", ""), **allowed,
+            attrs.get("query", ""),
+            **allowed,
         )
 
     def _action_copy_text(self, attrs: Mapping[str, str]) -> ButtonAction:
@@ -604,7 +615,9 @@ class BlocksConverter(RichConverter):
     # ---- blocks: every method returns a list of blocks
 
     def blocks(
-        self, elem: Element, skip: Optional[Element] = None,
+        self,
+        elem: Element,
+        skip: Optional[Element] = None,
     ) -> List[RichBlock]:
         """Blocks of an element content; inline runs become paragraphs."""
         run = ParagraphRun()
@@ -631,7 +644,9 @@ class BlocksConverter(RichConverter):
         return run.blocks
 
     def _is_text_container(
-        self, elem: Element, blocks: List[RichBlock],
+        self,
+        elem: Element,
+        blocks: List[RichBlock],
     ) -> bool:
         """Container which became one paragraph made of its text only."""
         return (
@@ -658,7 +673,9 @@ class BlocksConverter(RichConverter):
         return self._text_block(ThinkingBlock, elem)
 
     def _text_block(
-        self, block: Callable[[RichTextList], RichBlock], elem: Element,
+        self,
+        block: Callable[[RichTextList], RichBlock],
+        elem: Element,
     ) -> List[RichBlock]:
         text = self.rich(elem)
         if text.is_empty():
@@ -725,7 +742,8 @@ class BlocksConverter(RichConverter):
         return [PullquoteBlock(text, credit)]
 
     def text_and_credit(
-        self, elem: Element,
+        self,
+        elem: Element,
     ) -> Tuple[RichTextList, Optional[RichTextList]]:
         """Text of elem and the content of its ``<cite>`` child."""
         cite = first_child(elem, "cite")
@@ -910,7 +928,9 @@ class BlocksConverter(RichConverter):
         return self.url(src)
 
     def _media_block(
-        self, elem: Element, figcaption: Optional[Element] = None,
+        self,
+        elem: Element,
+        figcaption: Optional[Element] = None,
     ) -> MediaBlock:
         kind = MEDIA_KINDS[str(elem.tag)]
         src = self._source(elem)
@@ -924,13 +944,14 @@ class BlocksConverter(RichConverter):
         return MediaBlock(
             kind=kind,
             media=src,
-            has_spoiler="tg-spoiler" in elem.attrib
-            and kind in _SPOILER_KINDS,
+            has_spoiler="tg-spoiler" in elem.attrib and kind in _SPOILER_KINDS,
             caption=self._caption(figcaption),
         )
 
     def _map_block(
-        self, elem: Element, figcaption: Optional[Element] = None,
+        self,
+        elem: Element,
+        figcaption: Optional[Element] = None,
     ) -> MapBlock:
         try:
             latitude = float(elem.attrib["lat"])
