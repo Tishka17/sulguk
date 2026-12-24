@@ -1,13 +1,13 @@
 import pytest
 
-from sulguk import transform_rich_blocks
+from sulguk.rich.blocks import html_to_blocks
 
 BASE = "https://e.com/"
 IMG = '<img src="https://e.com/a.png">'
 
 
 def conv(html, **kwargs):
-    return transform_rich_blocks(html, **kwargs).blocks
+    return html_to_blocks(html, **kwargs)
 
 
 def para(text):

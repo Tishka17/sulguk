@@ -5,8 +5,8 @@ Reads BOT_TOKEN and CHAT_ID from ``.env`` (or the environment):
     uv run python example_rich.py                # check all cases
     uv run python example_rich.py lists table    # only cases of these groups
 
-Every case is sent twice, as ``transform_rich_html`` and as
-``transform_rich_blocks``. Telegram answers with the message it has parsed
+Every case is sent twice, by ``transform_rich`` with ``mode="html"`` and with
+``mode="blocks"``. Telegram answers with the message it has parsed
 (``Message.rich_message``), so the two answers are compared in code: they
 must be equal.
 
@@ -31,7 +31,7 @@ from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError, TelegramRetryAfter
 from aiogram.types import InputRichMessage, LinkPreviewOptions
 
-from sulguk import transform_html, transform_rich_blocks, transform_rich_html
+from sulguk import transform_html, transform_rich
 
 IMG = "https://telegram.org/img/t_logo.png"
 VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
@@ -618,11 +618,11 @@ class Checker:
         ``ok`` even when both modes are equally empty.
         """
         self.errors = []
-        by_html = await self._send_mode(InputRichMessage(
-            html=transform_rich_html(labeled("html", html)).html,
+        by_html = await self._send_mode(transform_rich(
+            labeled("html", html), mode="html",
         ))
-        by_blocks = await self._send_mode(InputRichMessage(
-            blocks=transform_rich_blocks(labeled("blocks", html)).blocks,
+        by_blocks = await self._send_mode(transform_rich(
+            labeled("blocks", html), mode="blocks",
         ))
         errors = self.errors
         if errors:
@@ -664,7 +664,7 @@ def write_preview(cases: list[Case], chat: str) -> None:
     rows = []
     for case in cases:
         html = case.html.replace("CHAT_ID", chat)
-        rich = transform_rich_html(html).html
+        rich = transform_rich(html).html
         rows.append(
             f"<section><h3>{case.group} / {case.name}</h3>"
             f"<div class=cols><div>{html}</div>"

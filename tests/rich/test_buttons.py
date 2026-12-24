@@ -1,6 +1,6 @@
 import pytest
 
-from sulguk import transform_rich_blocks
+from sulguk.rich.blocks import html_to_blocks
 
 BASE = "https://e.com/"
 
@@ -14,14 +14,14 @@ def attrs_html(attrs):
 def button(attrs, text="b"):
     """Button of ``<tg-button>`` with the attributes, in a paragraph."""
     html = f"<p><tg-button {attrs_html(attrs)}>{text}</tg-button></p>"
-    blocks = transform_rich_blocks(html, base_url=BASE).blocks
+    blocks = html_to_blocks(html, base_url=BASE)
     return blocks[0]["text"]["button"]
 
 
 def test_text_is_kept():
-    result = transform_rich_blocks(
+    result = html_to_blocks(
         '<p><tg-button type="disabled">a<b>b</b></tg-button></p>',
-    ).blocks
+    )
     assert result[0]["text"]["button"] == {
         "text": ["a", {"type": "bold", "text": "b"}],
         "disabled": {},

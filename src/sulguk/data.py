@@ -5,8 +5,8 @@ SULGUK_PARSE_MODE = "sulguk"
 # class of ``<pre>`` and ``<code>`` with the language: ``language-python``
 LANG_CLASS_PREFIX = "language-"
 
-RichFormat = Literal["html", "blocks"]
-RICH_FORMATS = get_args(RichFormat)
+RichMode = Literal["html", "blocks"]
+RICH_MODES = get_args(RichMode)
 
 
 class NumberFormat(Enum):

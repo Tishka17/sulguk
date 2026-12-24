@@ -5,7 +5,6 @@ are produced here. We only normalize the input: unknown attributes are
 dropped, non-Telegram tags are mapped to supported ones, ``base_url`` is
 applied, text is escaped and whitespace is collapsed like a browser does.
 """
-from dataclasses import dataclass
 from html import escape
 from typing import Optional
 
@@ -41,9 +40,14 @@ from .html_parsing import (
 )
 
 
-@dataclass
-class RichResult:
-    html: str
+class NormalizedHtml(str):
+    """Mark of the html made by ``transform_rich``.
+
+    The middleware warns if it has to process such html again. Telegram
+    gets a usual string, any string operation removes the mark.
+    """
+
+    __slots__ = ()
 
 
 class HtmlRenderer(RichConverter):
@@ -534,13 +538,13 @@ class HtmlRenderer(RichConverter):
         return result
 
 
-def transform_rich_html(
+def normalize_html(
     raw_html: Optional[str],
     base_url: Optional[str] = None,
     strict: bool = False,
-) -> RichResult:
+) -> str:
     """Normalize HTML for ``InputRichMessage.html``."""
     if raw_html is None or raw_html.strip() == "":
-        return RichResult(html="")
+        return ""
     doc = parse_html(raw_html, strict=strict)
-    return RichResult(html=HtmlRenderer(base_url).render(doc.getroot()))
+    return HtmlRenderer(base_url).render(doc.getroot())

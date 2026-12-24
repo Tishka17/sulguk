@@ -1,12 +1,12 @@
 import pytest
 
-from sulguk import transform_rich_html
+from sulguk.rich.html import normalize_html
 
 BASE = "https://e.com/"
 
 
 def conv(html, **kwargs):
-    return transform_rich_html(html, **kwargs).html
+    return normalize_html(html, **kwargs)
 
 
 @pytest.mark.parametrize(

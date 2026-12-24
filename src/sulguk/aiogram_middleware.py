@@ -36,17 +36,14 @@ except ImportError:
         pass
 
 try:
-    from aiogram.types import InputRichMessage
-
-    from .rich.message import SulgukRichMessage
-except ImportError:  # aiogram without rich messages
-    class SulgukRichMessage:  # type: ignore[no-redef]
+    from aiogram.methods import EditEphemeralMessageText
+except ImportError:
+    class EditEphemeralMessageText(TelegramMethod):
         pass
 
-    InputRichMessage = None  # type: ignore[assignment,misc]
-
-from sulguk.data import RICH_FORMATS, SULGUK_PARSE_MODE, RichFormat
-from .rich import transform_rich_blocks, transform_rich_html
+from sulguk.data import RICH_MODES, SULGUK_PARSE_MODE, RichMode
+from .rich.html import NormalizedHtml
+from .rich.transform import AIOGRAM_REQUIRED, transform_rich
 from .wrapper import transform_html
 
 logger = logging.getLogger(__name__)
@@ -54,49 +51,34 @@ logger = logging.getLogger(__name__)
 M = TypeVar("M", bound=TelegramMethod)
 Handler = Callable[[M, Bot], None]
 
-RICH_MIN_AIOGRAM = "3.31"
-
-
-def _rich_methods(required: bool) -> tuple:
-    """Rich message methods.
-
-    Without the support in aiogram fails only if ``required``.
-    """
+def _rich_send_methods() -> tuple:
+    """Methods which send a new rich message."""
     try:
-        from aiogram.methods import (
-            EditEphemeralMessageText,
-            SendRichMessage,
-            SendRichMessageDraft,
-        )
+        from aiogram.methods import SendRichMessage, SendRichMessageDraft
     except ImportError as e:
-        if not required:
-            return ()
-        raise ImportError(
-            "Rich messages are not supported by the installed aiogram, "
-            f"aiogram>={RICH_MIN_AIOGRAM} is required",
-        ) from e
-    return SendRichMessage, SendRichMessageDraft, EditEphemeralMessageText
+        raise ImportError(AIOGRAM_REQUIRED) from e
+    return SendRichMessage, SendRichMessageDraft
 
 
 class AiogramSulgukMiddleware(BaseRequestMiddleware):
     def __init__(
             self,
             base_url: str | None = None,
-            rich: RichFormat | None = None,
+            rich: RichMode | None = None,
     ) -> None:
         """Create the middleware.
 
         :param base_url: base for relative links
-        :param rich: default format of ``SulgukRichMessage``: ``"html"``
-            normalizes the ``html`` field, ``"blocks"`` converts it to
-            the ``blocks`` field. ``None`` means ``"html"``. Plain
-            ``InputRichMessage`` is always passed as is, ``markdown`` and
-            ready ``blocks`` are never changed.
+        :param rich: how to process ``rich_message.html`` of every rich
+            message: ``"html"`` normalizes it, ``"blocks"`` converts it
+            to the ``blocks`` field. With ``None`` rich messages are
+            passed as is. ``markdown`` and ready ``blocks`` are never
+            changed. Do not use it together with ``transform_rich``.
         """
-        if rich is not None and rich not in RICH_FORMATS:
+        if rich is not None and rich not in RICH_MODES:
             raise ValueError(
-                f"Unknown rich format: {rich!r}, "
-                f"expected one of {RICH_FORMATS} or None",
+                f"Unknown rich mode: {rich!r}, "
+                f"expected one of {RICH_MODES} or None",
             )
         self.handlers: Dict[Type[TelegramMethod], Handler] = {
             EditMessageMedia: self._process_edit_message_media,
@@ -109,11 +91,13 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
             # always registered: rich_message must not get a text from
             # the default parse mode
             EditMessageText: self._process_edit_message_text,
+            EditEphemeralMessageText: self._process_edit_message_text,
         }
         self._base_url = base_url
         self._rich = rich
-        for method in _rich_methods(required=rich is not None):
-            self.handlers[method] = self._process_rich_method
+        if rich is not None:
+            for method in _rich_send_methods():
+                self.handlers[method] = self._process_rich_method
 
     async def __call__(
             self,
@@ -126,34 +110,23 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
         return await make_request(bot, method)
 
     def _transform_rich_message(self, rich_message: Any) -> Any:
-        """Process the html of SulgukRichMessage, other fields stay as is.
-
-        A plain InputRichMessage is returned untouched. The result is
-        a plain InputRichMessage (InputRichMessage is frozen in aiogram,
-        so a new one is built), the sulguk-only ``format`` is dropped.
-        """
-        if not isinstance(rich_message, SulgukRichMessage):
+        """Process the html of InputRichMessage, other fields stay as is."""
+        if self._rich is None or rich_message.html is None:
             return rich_message
-        if rich_message.html is None:
-            return InputRichMessage(
-                **rich_message.model_dump(exclude={"format"}),
+        if isinstance(rich_message.html, NormalizedHtml):
+            logger.warning(
+                "rich_message is already processed by transform_rich and "
+                "will be processed again as %r. Use either transform_rich "
+                "or AiogramSulgukMiddleware(rich=...), not both",
+                self._rich,
             )
-
-        fmt = rich_message.format or self._rich or "html"
-        fields = rich_message.model_dump(exclude={"format"})
-        if fmt == "blocks":
-            result = transform_rich_blocks(
-                rich_message.html, base_url=self._base_url,
-            )
-            # a new model is validated, so blocks become InputRichBlock*
-            return InputRichMessage(
-                **{**fields, "html": None, "blocks": result.blocks},
-            )
-
-        result = transform_rich_html(
-            rich_message.html, base_url=self._base_url,
+        result = transform_rich(
+            rich_message.html, mode=self._rich, base_url=self._base_url,
         )
-        return InputRichMessage(**{**fields, "html": result.html})
+        # InputRichMessage is frozen in aiogram, so a copy is made
+        return rich_message.model_copy(
+            update={"html": result.html, "blocks": result.blocks},
+        )
 
     def _process_rich_method(self, method: Any, bot: Bot) -> None:
         if method.rich_message is not None:
@@ -162,7 +135,9 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
             )
 
     def _process_edit_message_text(
-            self, method: EditMessageText, bot: Bot,
+            self,
+            method: EditMessageText | EditEphemeralMessageText,
+            bot: Bot,
     ) -> None:
         # getattr: old aiogram has no rich_message in EditMessageText
         rich_message = getattr(method, "rich_message", None)

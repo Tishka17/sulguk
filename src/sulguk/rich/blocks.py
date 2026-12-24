@@ -23,7 +23,6 @@ know how to make the dicts of Telegram.
 import posixpath
 import re
 import urllib.parse
-from dataclasses import dataclass
 from functools import cached_property, partial
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
@@ -112,11 +111,6 @@ _SPOILER_KINDS = frozenset({"photo", "video", "animation"})
 _FILE_ID = re.compile("[A-Za-z0-9_-]+")
 
 Items = List[RichText]
-
-
-@dataclass
-class RichBlocksResult:
-    blocks: List[Dict[str, Any]]
 
 
 class ParagraphRun:
@@ -978,14 +972,14 @@ class BlocksConverter(RichConverter):
         return [ButtonRowBlock(buttons, align or None)]
 
 
-def transform_rich_blocks(
+def html_to_blocks(
     raw_html: Optional[str],
     base_url: Optional[str] = None,
     strict: bool = False,
-) -> RichBlocksResult:
+) -> List[Dict[str, Any]]:
     """Convert HTML into blocks for ``InputRichMessage.blocks``."""
     if raw_html is None or raw_html.strip() == "":
-        return RichBlocksResult(blocks=[])
+        return []
     doc = parse_html(raw_html, strict=strict)
     blocks = BlocksConverter(base_url).blocks(doc.getroot())
-    return RichBlocksResult(blocks=[block.to_dict() for block in blocks])
+    return [block.to_dict() for block in blocks]

@@ -117,7 +117,7 @@ They are sent with `sendRichMessage` and parsed by Telegram itself, so no
 entities are produced. `InputRichMessage` holds exactly one of `html`,
 `markdown` or `blocks`. What `sulguk` does with each:
 
-| field      | `format="html"`                    | `format="blocks"`                    |
+| field      | `mode="html"`                      | `mode="blocks"`                      |
 |------------|------------------------------------|--------------------------------------|
 | `html`     | normalized to Telegram rich HTML   | converted to `blocks` (`html` unset) |
 | `markdown` | passed as is                       | passed as is                         |
@@ -168,49 +168,56 @@ entities are produced. `InputRichMessage` holds exactly one of `html`,
   of a block. `<details>` cannot be folded there: its `<summary>` is a line,
   the rest is under it as a spoiler.
 
-```python
-from sulguk import transform_rich_blocks, transform_rich_html
+`transform_rich` makes an `InputRichMessage` of the HTML (aiogram 3.31+):
 
-html = transform_rich_html(raw_html, base_url="https://example.com").html
-blocks = transform_rich_blocks(raw_html, base_url="https://example.com").blocks
+```python
+from sulguk import transform_rich
+
+# mode="html" is the default
+await bot.send_rich_message(
+    chat_id=CHAT_ID,
+    rich_message=transform_rich(raw_html, base_url="https://example.com"),
+)
+await bot.send_rich_message(
+    chat_id=CHAT_ID,
+    rich_message=transform_rich(raw_html, mode="blocks"),
+)
 ```
 
-With aiogram (3.31+) mark the messages that `sulguk` must process with
-`SulgukRichMessage`, like `parse_mode="sulguk"` does for a text:
+`InputRichMessage` is frozen, set other fields with
+`model_copy(update={"is_rtl": True})`.
+
+Alternatively `AiogramSulgukMiddleware(rich="html")` or
+`AiogramSulgukMiddleware(rich="blocks")` processes the `html` field of every
+rich message, so you pass a usual `InputRichMessage`:
 
 ```python
 from aiogram.types import InputRichMessage
-from sulguk import AiogramSulgukMiddleware, SulgukRichMessage
+from sulguk import AiogramSulgukMiddleware
 
-bot.session.middleware(AiogramSulgukMiddleware())
+bot.session.middleware(AiogramSulgukMiddleware(rich="blocks"))
 
-# processed, the format is "html" by default
-await bot.send_rich_message(
-    chat_id=CHAT_ID,
-    rich_message=SulgukRichMessage(html=raw_html),
-)
-# processed with the "blocks" format
-await bot.send_rich_message(
-    chat_id=CHAT_ID,
-    rich_message=SulgukRichMessage(html=raw_html, format="blocks"),
-)
-# not marked: sent to Telegram as is
 await bot.send_rich_message(
     chat_id=CHAT_ID,
     rich_message=InputRichMessage(html=raw_html),
 )
 ```
 
-`SulgukRichMessage` is an `InputRichMessage` with the extra `format` field
-(`"html"` or `"blocks"`), it is never sent to Telegram. If `format` is not set,
-`AiogramSulgukMiddleware(rich="blocks")` gives the default, otherwise it is
-`"html"`.
+It works in `sendRichMessage`, `sendRichMessageDraft`, `editMessageText` (with
+`rich_message`), `editEphemeralMessageText` and `InputRichMessageContent` of
+inline answers. Without `rich` rich messages are passed as is. Old aiogram
+versions keep working; with `rich` set and an old aiogram an `ImportError`
+explains that `aiogram>=3.31` is required.
 
-Marked messages are processed in `sendRichMessage`, `sendRichMessageDraft`,
-`editMessageText` (with `rich_message`), `editEphemeralMessageText` and
-`InputRichMessageContent` of inline answers. Old aiogram versions keep working;
-with `rich` set and an old aiogram an `ImportError` explains that
-`aiogram>=3.31` is required.
+Use either `transform_rich` or `rich=`, not both. Otherwise the middleware
+processes the result of `transform_rich(mode="html")` once more and logs a
+warning:
+
+* `rich="blocks"` turns it into blocks in spite of `mode="html"`;
+* the second normalization can add an extra divider line or anchor.
+
+The same happens if a method with an already processed message is sent again,
+e.g. on a retry with `rich="html"`.
 
 ## Supported tags:
 
