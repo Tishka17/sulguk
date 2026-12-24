@@ -111,113 +111,28 @@ await bot.send_message(
 
 ## Rich messages (Bot API 10.1+)
 
-Telegram can render [rich messages](https://core.telegram.org/bots/api#rich-message-formatting-options):
-headings, lists, tables, media, collapsible blocks, footnotes, formulas.
-They are sent with `sendRichMessage` and parsed by Telegram itself, so no
-entities are produced. `InputRichMessage` holds exactly one of `html`,
-`markdown` or `blocks`. What `sulguk` does with each:
-
-| field      | `mode="html"`                      | `mode="blocks"`                      |
-|------------|------------------------------------|--------------------------------------|
-| `html`     | normalized to Telegram rich HTML   | converted to `blocks` (`html` unset) |
-| `markdown` | passed as is                       | passed as is                         |
-| `blocks`   | passed as is                       | passed as is                         |
-
-* `html` normalization collapses whitespace, drops unknown attributes,
-  applies `base_url`, maps non-Telegram tags (`div`, `span.tg-spoiler`, `cite`,
-  `kbd`, `q`, `progress`, ...) to supported ones and raises an error for
-  unknown tags.
-* `blocks` conversion builds `InputRichBlock*` structures, so the result does
-  not depend on how Telegram parses the HTML. Limits (500 blocks, 16 levels,
-  20 table columns, 50 media, 32768 characters) are checked before sending.
-  Characters are counted as code points, custom emoji alternative text and
-  formulas included, button text is not counted. Besides
-  text blocks it supports media (`<img>`, `<video>`, `<audio>`,
-  `<tg-document>`; `.gif` video becomes an animation, `.ogg` audio a voice
-  note), `<figure>` with `<figcaption>`/`<cite>`, `<tg-collage>`,
-  `<tg-slideshow>`, `<tg-map>`, `<aside>`, `<tg-button-row>`, inline
-  `<tg-button>` and `<tg-thinking>` (accepted by Telegram only in
-  `sendRichMessageDraft`). Media must be a separate block and `src` is an
-  HTTP(S) URL or a file_id (`tg://` links work only in the html format).
-  A `src` made only of letters, digits, `_` and `-` is taken for a file_id,
-  so a relative `src="logo"` is not joined with `base_url`. For the same
-  reason `<a href="..."><img ...></a>` is an error: an image cannot be a part
-  of a link text, unlike in the html format.
-* Both modes agree on empty elements: an empty `<div>` is dropped and splits
-  the paragraphs around it, an empty `<ul>` is dropped, an empty `<li>` of
-  `<ol>` still takes a number, as in a browser. A list item with only a
-  checkbox is kept. `<br>` in `<pre>` is a line break and text after an HTML
-  comment is kept.
-* A `<footer>` is always preceded by a divider. If there is no `<hr>` right
-  before it, one is added, and footers in a row share the first one. Telegram
-  does not draw a divider inside of a `<blockquote>`, so there (an `<hr>`
-  too) it is a line of `──────────`.
-* A table cell holds only a text, and Telegram glues the items of a list in
-  it together. So `<ul>` and `<ol>` in `<td>`/`<th>` are written as lines in
-  both modes, as the old mode writes lists: `• ` or `1. ` (`start`, `reversed`,
-  `type` and `value` are kept), a nested list is indented. A `<blockquote>`
-  there cannot be a quotation block either, so it is a separate line that
-  starts with `▎ ` (the same goes for `<summary>`, `<caption>` and
-  `<figcaption>`). `<pre>` there is plain text with its line breaks kept,
-  also on lines of its own, without the monospace font. A media there
-  (`<img>`, `<video>`, `<audio>`, `<tg-document>`) cannot be a block, so it is
-  an icon (🖼️ 🎞️ 🎵 📎) followed by `alt` or the address of the file, as a link to
-  the file. Inside of a link it takes the link text and keeps that link.
-  A heading, `<p>`, `<div>`, `<hr>` (a line of `──────────`), `<footer>`,
-  `<tg-math-block>` there are lines of their own too, without the formatting
-  of a block. `<details>` cannot be folded there: its `<summary>` is a line,
-  the rest is under it as a spoiler.
-
-`transform_rich` makes an `InputRichMessage` of the HTML (aiogram 3.31+):
+`transform_rich` makes an `InputRichMessage` for
+[`sendRichMessage`](https://core.telegram.org/bots/api#rich-message-formatting-options)
+from the HTML (aiogram 3.31+):
 
 ```python
 from sulguk import transform_rich
 
-# mode="html" is the default
 await bot.send_rich_message(
     chat_id=CHAT_ID,
-    rich_message=transform_rich(raw_html, base_url="https://example.com"),
-)
-await bot.send_rich_message(
-    chat_id=CHAT_ID,
-    rich_message=transform_rich(raw_html, mode="blocks"),
+    rich_message=transform_rich(raw_html, mode="html"),
 )
 ```
 
-`InputRichMessage` is frozen, set other fields with
-`model_copy(update={"is_rtl": True})`.
+* `mode="html"` (default) - normalizes HTML to Telegram rich HTML
+* `mode="blocks"` - converts HTML to `InputRichBlock*` structures
 
-Alternatively `AiogramSulgukMiddleware(rich="html")` or
-`AiogramSulgukMiddleware(rich="blocks")` processes the `html` field of every
-rich message, so you pass a usual `InputRichMessage`:
+Alternatively, let the middleware process every rich message. Do not combine it
+with `transform_rich`:
 
 ```python
-from aiogram.types import InputRichMessage
-from sulguk import AiogramSulgukMiddleware
-
-bot.session.middleware(AiogramSulgukMiddleware(rich="blocks"))
-
-await bot.send_rich_message(
-    chat_id=CHAT_ID,
-    rich_message=InputRichMessage(html=raw_html),
-)
+bot.session.middleware(AiogramSulgukMiddleware(rich="blocks"))  # or "html"
 ```
-
-It works in `sendRichMessage`, `sendRichMessageDraft`, `editMessageText` (with
-`rich_message`), `editEphemeralMessageText` and `InputRichMessageContent` of
-inline answers. Without `rich` rich messages are passed as is. Old aiogram
-versions keep working; with `rich` set and an old aiogram an `ImportError`
-explains that `aiogram>=3.31` is required.
-
-Use either `transform_rich` or `rich=`, not both. Otherwise the middleware
-processes the result of `transform_rich(mode="html")` once more and logs a
-warning:
-
-* `rich="blocks"` turns it into blocks in spite of `mode="html"`;
-* the second normalization can add an extra divider line or anchor.
-
-The same happens if a method with an already processed message is sent again,
-e.g. on a retry with `rich="html"`.
 
 ## Supported tags:
 
