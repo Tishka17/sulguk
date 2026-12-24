@@ -27,7 +27,14 @@ class BlockquoteBlock(RichBlock):
 
 
 @dataclass
-class ExpandableBlockquoteBlock(RichBlock):
+class ExpandableBlockquoteBlock(BlockquoteBlock):
+    type = "expandable_blockquote"
+
+
+@dataclass
+class ExpandableTextBlockquoteBlock(RichBlock):
+    """Expandable blockquote of Bot API before 10.5: a text, not blocks."""
+
     text: RichTextList
     credit: Optional[RichTextList] = None
     type = "expandable_blockquote"

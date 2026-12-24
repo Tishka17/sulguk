@@ -10,6 +10,52 @@ def conv(html, **kwargs):
     return html_to_blocks(html, **kwargs)
 
 
+@pytest.mark.parametrize(
+    "has_blocks, content",
+    [
+        (True, {"blocks": [{"type": "paragraph", "text": "e"}]}),
+        (False, {"text": "e"}),
+    ],
+)
+def test_expandable_blockquote(monkeypatch, has_blocks, content):
+    monkeypatch.setattr(
+        "sulguk.rich.blocks.expandable_quote_has_blocks",
+        lambda: has_blocks,
+    )
+    assert conv("<blockquote expandable>e</blockquote>") == [
+        {"type": "expandable_blockquote", **content},
+    ]
+
+
+def test_expandable_blockquote_with_list(monkeypatch):
+    monkeypatch.setattr(
+        "sulguk.rich.blocks.expandable_quote_has_blocks",
+        lambda: True,
+    )
+    html = "<blockquote expandable><ul><li>x</li></ul></blockquote>"
+    assert conv(html) == [
+        {
+            "type": "expandable_blockquote",
+            "blocks": [
+                {
+                    "type": "list",
+                    "items": [{"blocks": [{"type": "paragraph", "text": "x"}]}],
+                },
+            ],
+        },
+    ]
+
+
+def test_expandable_text_blockquote_with_list(monkeypatch):
+    monkeypatch.setattr(
+        "sulguk.rich.blocks.expandable_quote_has_blocks",
+        lambda: False,
+    )
+    html = "<blockquote expandable><ul><li>x</li></ul></blockquote>"
+    with pytest.raises(ValueError, match="only inline"):
+        conv(html)
+
+
 def para(text):
     return {"type": "paragraph", "text": text}
 
@@ -138,11 +184,6 @@ def one_button(html):
             "<blockquote><p>a</p><p>b</p></blockquote>",
             [{"type": "blockquote", "blocks": [para("a"), para("b")]}],
             "blockquote blocks",
-        ),
-        (
-            "<blockquote expandable>e</blockquote>",
-            [{"type": "expandable_blockquote", "text": "e"}],
-            "expandable blockquote",
         ),
         (
             "<details open><summary>s</summary>c<p>d</p></details>",
@@ -510,11 +551,6 @@ def test_button_types(html, key, expected, name):
             "li value",
         ),
         ('<img src="tg://photo?id=a">', "tg:// links", "tg link"),
-        (
-            "<blockquote expandable><ul><li>x</li></ul></blockquote>",
-            "only inline",
-            "expandable nested",
-        ),
         (
             "<figure><figcaption>x</figcaption></figure>",
             "media element",

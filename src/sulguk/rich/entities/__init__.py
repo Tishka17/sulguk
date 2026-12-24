@@ -14,6 +14,7 @@ __all__ = [
     "DisabledAction",
     "DividerBlock",
     "ExpandableBlockquoteBlock",
+    "ExpandableTextBlockquoteBlock",
     "FooterBlock",
     "FormattedText",
     "GalleryBlock",
@@ -75,6 +76,7 @@ from .quote import (
     BlockquoteBlock,
     DetailsBlock,
     ExpandableBlockquoteBlock,
+    ExpandableTextBlockquoteBlock,
     PullquoteBlock,
 )
 from .table import TableBlock, TableCell

@@ -2,7 +2,8 @@
 
 The result is a list of plain dicts matching ``InputRichBlock*`` of Bot API
 10.1+, suitable for the ``blocks`` field of ``InputRichMessage``. aiogram
-converts such dicts to its models itself, so this module does not import it.
+converts such dicts to its models itself, so it is not required here: it is
+only checked, if installed, for the format of expandable blockquotes.
 
 Supported: paragraphs, headings, preformatted text, footers, dividers,
 lists (with checkboxes and numbering), block quotations (plain, expandable
@@ -48,6 +49,7 @@ from .entities import (
     DisabledAction,
     DividerBlock,
     ExpandableBlockquoteBlock,
+    ExpandableTextBlockquoteBlock,
     FooterBlock,
     FormattedText,
     GalleryBlock,
@@ -148,6 +150,16 @@ class ParagraphRun:
         else:
             self.blocks.extend(blocks)
             self._last_is_lines = is_lines
+
+
+def expandable_quote_has_blocks() -> bool:
+    """Bot API 10.5 (aiogram 3.34) replaced the text of an expandable
+    blockquote with blocks. Without aiogram the new format is used."""
+    try:
+        from aiogram.types import InputRichBlockExpandableBlockQuotation
+    except ImportError:
+        return True
+    return "blocks" in InputRichBlockExpandableBlockQuotation.model_fields
 
 
 def join_paragraphs(blocks: List[RichBlock]) -> RichTextList:
@@ -720,12 +732,16 @@ class BlocksConverter(RichConverter):
 
         if "expandable" not in elem.attrib:
             return [BlockquoteBlock(content, credit)]
+        if expandable_quote_has_blocks():
+            return [ExpandableBlockquoteBlock(content, credit)]
 
         if any(not isinstance(block, ParagraphBlock) for block in content):
             raise ValueError(
-                "Expandable blockquote can contain only inline content",
+                "Expandable blockquote can contain only inline content "
+                "with aiogram older than 3.34",
             )
-        return [ExpandableBlockquoteBlock(join_paragraphs(content), credit)]
+        text = join_paragraphs(content)
+        return [ExpandableTextBlockquoteBlock(text, credit)]
 
     def _block_details(self, elem: Element) -> List[RichBlock]:
         summary = first_child(elem, "summary")
