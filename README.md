@@ -109,6 +109,31 @@ await bot.send_message(
 )
 ```
 
+## Rich messages (Bot API 10.1+)
+
+`transform_rich` makes an `InputRichMessage` for
+[`sendRichMessage`](https://core.telegram.org/bots/api#rich-message-formatting-options)
+from the HTML (aiogram 3.31+):
+
+```python
+from sulguk import transform_rich
+
+await bot.send_rich_message(
+    chat_id=CHAT_ID,
+    rich_message=transform_rich(raw_html, mode="html"),
+)
+```
+
+* `mode="html"` (default) - normalizes HTML to Telegram rich HTML
+* `mode="blocks"` - converts HTML to `InputRichBlock*` structures
+
+Alternatively, let the middleware process every rich message. Do not combine it
+with `transform_rich`:
+
+```python
+bot.session.middleware(AiogramSulgukMiddleware(rich="blocks"))  # or "html"
+```
+
 ## Supported tags:
 
 For all supported tags unknown attributes are ignored as well as unknown classes.
@@ -147,7 +172,6 @@ The same behavior is supported in sulguk. Otherwise, you can set the language on
 * `<blockquote>` - a block quote. Like a paragraph with indentation
 * `<blockquote expandable>` - a block quote with expandable
 * `<h1>`-`<h6>` - text headers, styled using available telegram options
-* `<noscirpt>` - contents is shown as not scripting is supported
 * `<cite>`, `<var>` - italic
 * `<progress>`, `<meter>` are rendered using emoji (🟩🟩🟩🟨⬜️⬜️)
 * `<kbd>`, `<samp>` - preformatted text
@@ -163,7 +187,7 @@ The same behavior is supported in sulguk. Otherwise, you can set the language on
 
 #### Tags which contents is ignored:
 
-`<head>`, `<link>`, `<meta>`, `<script>`, `<style>`, `<template>`, `<title>`
+`<head>`, `<link>`, `<meta>`, `<noscript>`, `<script>`, `<style>`, `<template>`, `<title>`
 
 
 ## Command line utility for channel management
