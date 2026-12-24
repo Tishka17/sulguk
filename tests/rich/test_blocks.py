@@ -82,7 +82,7 @@ def one_button(html):
                 {
                     "type": "blockquote",
                     "blocks": [para("a"), para("──────────"), para("b")],
-                }
+                },
             ],
             "divider in a quote is a line of text",
         ),
@@ -96,7 +96,7 @@ def one_button(html):
                         para("──────────"),
                         {"type": "footer", "text": "f"},
                     ],
-                }
+                },
             ],
             "footer in a quote gets a line before it",
         ),
@@ -391,7 +391,7 @@ def item(*blocks, **extra):
                             type="1",
                         ),
                     ],
-                }
+                },
             ],
             "empty item stays with its number",
         ),

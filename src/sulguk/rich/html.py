@@ -272,7 +272,7 @@ class HtmlRenderer(RichConverter):
         # as in the old mode, neighbour containers are lines of one block,
         # only a real <p> is a paragraph of its own
         if self._out[-1:] == ["</p>"] and self._is_text_container(
-            elem.getprevious()
+            elem.getprevious(),
         ):
             self._out.pop()
             self._out.append("<br>")

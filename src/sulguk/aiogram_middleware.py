@@ -261,7 +261,7 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
 
     def _transform_poll(self, method: SendPoll, bot: Bot):
         if not self._is_parse_mode_supported(
-            method, bot, "explanation_parse_mode"
+            method, bot, "explanation_parse_mode",
         ):
             return
 
@@ -274,7 +274,7 @@ class AiogramSulgukMiddleware(BaseRequestMiddleware):
         method.explanation_parse_mode = None
 
         if not self._is_parse_mode_supported(
-            method, bot, "question_parse_mode"
+            method, bot, "question_parse_mode",
         ):
             return
 

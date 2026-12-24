@@ -150,9 +150,9 @@ def table(*rows, **extra):
                                 "type": "reference",
                                 "text": "метка",
                                 "name": "r",
-                            }
-                        )
-                    ]
+                            },
+                        ),
+                    ],
                 ),
             ],
             "reference in a cell gets an anchor before the table",
@@ -171,9 +171,9 @@ def table(*rows, **extra):
                                 {"type": "anchor", "name": "y"},
                                 {"type": "anchor", "name": "x"},
                                 "б",
-                            ]
+                            ],
                         ),
-                    ]
+                    ],
                 ),
             ],
             "anchors of cells, once each, in order",
@@ -211,7 +211,7 @@ def test_table(html, expected, name):
                     "type": "details",
                     "summary": "s\n• a\n• b",
                     "blocks": [{"type": "paragraph", "text": "x"}],
-                }
+                },
             ],
             "list in a summary",
         ),
@@ -229,7 +229,7 @@ def test_table(html, expected, name):
                     "type": "photo",
                     "photo": {"type": "photo", "media": "https://e.com/a.png"},
                     "caption": {"text": "• a"},
-                }
+                },
             ],
             "list in a figcaption",
         ),
@@ -263,7 +263,7 @@ def test_table(html, expected, name):
                     "type": "details",
                     "summary": "s\n▎ q",
                     "blocks": [{"type": "paragraph", "text": "x"}],
-                }
+                },
             ],
             "quote in a summary",
         ),
@@ -283,9 +283,9 @@ def test_table(html, expected, name):
                                 },
                             },
                             "после",
-                        ]
-                    )
-                ]
+                        ],
+                    ),
+                ],
             ),
             "image in a cell is an icon with a link",
         ),
@@ -297,9 +297,9 @@ def test_table(html, expected, name):
                         text=button(
                             "🖼️https://e.com/a.png",
                             "https://e.com/a.png",
-                        )
-                    )
-                ]
+                        ),
+                    ),
+                ],
             ),
             "image without alt shows its address",
         ),
@@ -314,16 +314,16 @@ def test_table(html, expected, name):
                         text=button(
                             "🎞️https://e.com/a.mp4",
                             "https://e.com/a.mp4",
-                        )
+                        ),
                     ),
                     cell(
                         text=button(
                             "🎵https://e.com/a.mp3",
                             "https://e.com/a.mp3",
-                        )
+                        ),
                     ),
                     cell(text=button("📎отчёт", "https://e.com/a.pdf")),
-                ]
+                ],
             ),
             "video, audio and document in cells",
         ),
@@ -348,7 +348,7 @@ def test_table(html, expected, name):
                         },
                     ],
                     "blocks": [{"type": "paragraph", "text": "x"}],
-                }
+                },
             ],
             "image in a summary",
         ),
@@ -363,7 +363,7 @@ def test_table(html, expected, name):
                     cell(text="до\n──────────\nпосле"),
                     cell(text="до\nx^2\nпосле"),
                     cell(text="до\nфутер\nпосле"),
-                ]
+                ],
             ),
             "heading, divider, formula and footer are lines in a cell",
         ),
@@ -376,7 +376,7 @@ def test_table(html, expected, name):
                     cell(text="абзац 1\nабзац 2"),
                     cell(text="d1\nd2"),
                     cell(text="y"),
-                ]
+                ],
             ),
             "paragraphs in a cell are lines, an empty one is dropped",
         ),
@@ -389,9 +389,9 @@ def test_table(html, expected, name):
                         text=[
                             "заголовок\n",
                             {"type": "spoiler", "text": "скрытое"},
-                        ]
-                    )
-                ]
+                        ],
+                    ),
+                ],
             ),
             "details in a cell: the summary and the body as a spoiler",
         ),
@@ -405,9 +405,9 @@ def test_table(html, expected, name):
                             "до\nз\n",
                             {"type": "spoiler", "text": "т1\nп2"},
                             "\nпосле",
-                        ]
-                    )
-                ]
+                        ],
+                    ),
+                ],
             ),
             "details in a cell keeps the text around",
         ),

@@ -9,7 +9,7 @@ def texts(*items):
         [
             Text(item) if isinstance(item, str) else bold(*item)
             for item in items
-        ]
+        ],
     )
 
 
