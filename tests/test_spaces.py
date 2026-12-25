@@ -1,6 +1,7 @@
 import pytest
 
 from sulguk import transform_html
+from sulguk.data import MessageEntity
 
 SPACES_SPAN_HTML = """
 1    <span>2</span> <span>   3<span>    </span>    </span>
@@ -45,6 +46,17 @@ PRE_PLAIN = "1\n\n    2\n\n3"
 PRE_P_HTML = "<p>1</p>\n<pre>\n    2</pre>"
 PRE_P_PLAIN = "1\n\n    2\n\n"
 
+QUILL_HTML = (
+    "<p><br></p>"
+    "<p><strong>Предложение:</strong></p>"
+    "<p><br></p>"
+    "<p>провести ....</p>"
+    "<p><br></p>"
+    "<p><strong>Обоснование:</strong></p>"
+    "<p><br></p>"
+)
+QUILL_PLAIN = "Предложение:\n\nпровести ....\n\nОбоснование:\n\n"
+
 
 @pytest.mark.parametrize(
     "html, plain, name",
@@ -59,6 +71,42 @@ PRE_P_PLAIN = "1\n\n    2\n\n"
         (SPACES_HTML_4, SPACES_PLAIN_4, "space4"),
         (PRE_HTML, PRE_PLAIN, "pre"),
         (PRE_P_HTML, PRE_P_PLAIN, "pre p"),
+        (QUILL_HTML, QUILL_PLAIN, "quill"),
+        ("<p>1</p><p><br></p><p>2</p>", "1\n\n2\n\n", "p br p"),
+        (
+            "<p>1</p><p><br></p><p><br></p><p>2</p>",
+            "1\n\n\n2\n\n",
+            "p br p repeated",
+        ),
+        (
+            "<p>1</p><p> <strong><br></strong> </p><p>2</p>",
+            "1\n\n2\n\n",
+            "p formatted br p",
+        ),
+        ("<pre>a<p><br></p>b</pre>", "a\n\n\n\nb\n\n", "pre p br"),
+        ("<p>1</p><p><br>2</p>", "1\n\n\n2\n\n", "p leading br with text"),
+        ("<p>1<br></p><p>2</p>", "1\n\n2\n\n", "p trailing br with text"),
+        (
+            "<p>1</p><p>&nbsp;<br></p><p>2</p>",
+            "1\n\n\xa0\n\n2\n\n",
+            "p nbsp br",
+        ),
+        (
+            "<p>1</p><p><br><br></p><p>2</p>",
+            "1\n\n\n\n\n2\n\n",
+            "p double br",
+        ),
+        ("<p>1</p><p><q><br></q></p><p>2</p>", "1\n\n“\n”\n\n2\n\n", "p q br"),
+        (
+            "<p>1</p><p><wbr><br></p><p>2</p>",
+            "1\n\n\u200b\n\n2\n\n",
+            "p wbr br",
+        ),
+        (
+            "<p>1</p><p><strong>&nbsp;<br></strong></p><p>2</p>",
+            "1\n\n\xa0\n\n2\n\n",
+            "p formatted nbsp br",
+        ),
     ],
 )
 def test_spaces(html, plain, name):
@@ -66,3 +114,12 @@ def test_spaces(html, plain, name):
     assert result.text == plain, (
         f"Expected text {plain!r}, but got {result.text!r}"
     )
+
+
+def test_quill_entities():
+    result = transform_html(QUILL_HTML)
+    assert result.text == QUILL_PLAIN
+    assert result.entities == [
+        MessageEntity(type="bold", offset=0, length=12),
+        MessageEntity(type="bold", offset=29, length=12),
+    ]

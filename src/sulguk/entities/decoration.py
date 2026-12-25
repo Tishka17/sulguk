@@ -1,9 +1,12 @@
 from dataclasses import dataclass
-from typing import Optional
+from typing import List, Optional
 
 from sulguk.data import MessageEntity
 from sulguk.render import State, TextMode
-from .base import DecoratedEntity, Group
+from sulguk.render.canvas import NORMAL_SPACES
+from .base import DecoratedEntity, Entity, Group
+from .no_contents import NewLine
+from .text import Text
 
 
 @dataclass
@@ -94,11 +97,42 @@ class Blockquote(DecoratedEntity):
         return MessageEntity(type=type_entity, offset=offset, length=length)
 
 
+def _count_placeholder_br(entities: List[Entity]) -> int:
+    count = 0
+    for entity in entities:
+        if isinstance(entity, NewLine):
+            count += 1
+        elif isinstance(entity, Text):
+            if entity.text and NORMAL_SPACES.fullmatch(entity.text) is None:
+                return -1
+        elif (
+            isinstance(entity, Group)
+            and not entity.block
+            and not isinstance(entity, Quote)
+        ):
+            nested = _count_placeholder_br(entity.entities)
+            if nested == -1:
+                return -1
+            count += nested
+        else:
+            return -1
+        if count > 1:
+            return -1
+    return count
+
+
 @dataclass
 class Paragraph(Group):
     block: bool = True
 
     def render(self, state: State) -> None:
+        if (
+            state.canvas.text_mode is TextMode.NORMAL
+            and _count_placeholder_br(self.entities) == 1
+        ):
+            # Editors like QuillJS emit <p><br></p> for an empty paragraph.
+            state.canvas.add_placeholder_line()
+            return
         state.canvas.add_empty_line()
         super().render(state)
         state.canvas.add_empty_line()

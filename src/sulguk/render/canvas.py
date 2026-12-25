@@ -41,6 +41,7 @@ class Canvas:
         self.state = State.START
         self.text_mode = TextMode.NORMAL
         self.text_transformation = None
+        self._placeholder_end = None
 
     def _trim_last_space(self):
         if not self.state == State.SPACE:
@@ -92,6 +93,15 @@ class Canvas:
             self._trim_last_space()
             self._add_text_raw("\n\n")
         self.state = State.EMPTY_LINE
+
+    def add_placeholder_line(self):
+        """Empty paragraph: the first one in a row is the blank line between
+        its neighbours, each following one adds another blank line."""
+        if self._placeholder_end == self.size and self.state != State.START:
+            self._add_text_raw("\n")
+        else:
+            self.add_empty_line()
+        self._placeholder_end = self.size
 
     def add_text(self, text):
         if self.text_transformation:
