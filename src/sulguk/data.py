@@ -29,3 +29,5 @@ class MessageEntity(TypedDict, total=False):
     user: Optional[User]
     language: Optional[str]
     custom_emoji_id: Optional[str]
+    unix_time: Optional[int]
+    date_time_format: Optional[str]

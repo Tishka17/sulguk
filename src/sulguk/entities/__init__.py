@@ -2,6 +2,7 @@ __all__ = [
     "Blockquote",
     "Bold",
     "Code",
+    "DateTime",
     "DecoratedEntity",
     "Emoji",
     "Entity",
@@ -46,3 +47,4 @@ from .no_contents import HorizontalLine, NewLine, ZeroWidthSpace
 from .progress import Progress
 from .stub import Stub
 from .text import Text
+from .time import DateTime

@@ -151,6 +151,7 @@ Unsupported tags are raising an error.
 * `<code>` - an inline preformatted element. 
 * `<details>` - rendered as an expandable blockquote
 * `<summary>` - treated as a paragraph, typically used as first child of `<details>` for the heading
+* `<tg-time unix="1647531900" format="wDT">...</tg-time>` - a date-time entity with optional `format` (`r`, `w`, `d`, `D`, `t`, `T` combinations)
 
 **Note:** In standard Telegram HTML you can set a preformatted text language nesting `<code class="language-<name>">` in `<pre>` tag. This works when it is an only child. But any additional symbol outside of `<code>` breaks it.
 The same behavior is supported in sulguk. Otherwise, you can set the language on `<pre>` tag itself.
@@ -178,12 +179,13 @@ The same behavior is supported in sulguk. Otherwise, you can set the language on
 * `<img>` - as a link with picture emoji before. `alt` text is used if provided.
 * `<tt>` - as italic text
 * `<input>` - as symbols ✅⬜️(checkbox), 🔘⚪️(radio) or `_______`/value in other cases
+* `<time datetime="2024-01-01T12:00:00Z">` - converts an ISO 8601 datetime to a date-time entity, optional `format` attribute is supported
 
 #### Tags which are treated as block elements (like `<div>`):
 `<footer>`, `<header>`, `<main>`, `<nav>`, `<section>`
 
 #### Tags which are treated as inline elements (like `<span>`):
-`<html>`, `<body>`, `<output>`, `<data>`, `<time>`
+`<html>`, `<body>`, `<output>`, `<data>`
 
 #### Tags which contents is ignored:
 
