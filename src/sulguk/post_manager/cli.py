@@ -10,14 +10,17 @@ from .params import parse_args
 from .sender import send
 
 
-async def main():
+async def main() -> None:
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
     )
     logging.getLogger("aiogram").setLevel(logging.WARNING)
-    bot = Bot(token=os.getenv("BOT_TOKEN"))
     args = parse_args()
+    token = os.getenv("BOT_TOKEN")
+    if not token:
+        raise SystemExit("Set BOT_TOKEN before running sulguk")
+    bot = Bot(token=token)
     try:
         if args.command == "edit":
             await edit(bot, args)
@@ -29,10 +32,10 @@ async def main():
         await bot.session.close()
 
 
-def cli():
+def cli() -> None:
     try:
         asyncio.run(main())
-    except (KeyboardInterrupt, SystemExit):
+    except KeyboardInterrupt:
         pass
 
 

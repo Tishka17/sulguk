@@ -215,3 +215,16 @@ sulguk send @chat_id file.html
 ```shell
 sulguk edit 'https://t.me/channel/1?comment=42' file.html
 ```
+
+### Rich posts and comments
+
+Add `--rich` after the filenames to send or edit a rich message.
+`--rich` and `--rich html` use Telegram rich HTML. Use `--rich blocks` to
+convert the same HTML files to blocks. The selected mode applies to the post
+and all its comments. Without `--rich`, the CLI sends text with entities.
+
+```shell
+sulguk send @channel post.html comment.html --rich
+sulguk send @channel post.html --rich blocks --base-url https://example.com/
+sulguk edit 'https://t.me/channel/1?comment=42' comment.html --rich html
+```
