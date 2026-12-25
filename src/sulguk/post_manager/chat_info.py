@@ -1,15 +1,15 @@
 from logging import getLogger
-from typing import Union
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
+from aiogram.types import ChatFullInfo
 
 from .exceptions import ChatNotFoundError
 
 logger = getLogger(__name__)
 
 
-async def get_chat(bot: Bot, chat_id: Union[str, int]):
+async def get_chat(bot: Bot, chat_id: str | int) -> ChatFullInfo:
     try:
         return await bot.get_chat(chat_id)
     except TelegramBadRequest as e:

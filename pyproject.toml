@@ -26,7 +26,7 @@ dependencies = [
 ]
 [project.optional-dependencies]
 cli = [
-    "aiogram",
+    "aiogram>=3.31",
 ]
 [project.scripts]
 sulguk = "sulguk.post_manager.cli:cli"
