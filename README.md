@@ -4,15 +4,14 @@ Sulguk - HTML to telegram entities converter
 
 [![PyPI version](https://badge.fury.io/py/sulguk.svg)](https://badge.fury.io/py/sulguk)
 [![downloads](https://img.shields.io/pypi/dm/sulguk.svg)](https://pypistats.org/packages/sulguk)
-[![license](https://img.shields.io/github/license/Tishka17/sulguk.svg)](https://github.com/Tishka17/sulguk/blob/master/LICENSE)
+[![license](https://img.shields.io/github/license/reagento/sulguk.svg)](https://github.com/reagento/sulguk/blob/master/LICENSE)
 
 
 Need to deliver formatted content to your bot clients?
 Having a hangover after trying to fit HTML into telegram?
 Beautifulsoup is too complicated and not helping with messages?
 
-Try `sulguk` (술국, a hangover
-soup) - [delivered since 1800s](https://en.wikipedia.org/wiki/Food_delivery).
+Try `sulguk` (술국, a hangover soup) - [delivered since 1800s](https://en.wikipedia.org/wiki/Food_delivery).
 
 ## Problem
 
@@ -25,7 +24,7 @@ Telegram supports `parse_mode="html"`, but:
 Let's imagine we have HTML like this:
 
 ```html
-<b>This is a demo of <a href="https://github.com/tishka17/sulguk">Sulguk</a></b>
+<b>This is a demo of <a href="https://github.com/reagento/sulguk">Sulguk</a></b>
 
   <u>Underlined</u>
   <i>Italic</i>
@@ -34,15 +33,15 @@ Let's imagine we have HTML like this:
 
 This is how it is rendered in browser (expected behavior):
 
-![](https://github.com/tishka17/sulguk/blob/master/images/problem_browser.png?raw=True)
+![](https://github.com/reagento/sulguk/blob/master/images/problem_browser.png?raw=True)
 
 But this is how it is rendered in Telegram with `parse_mode="html"`:
 
-![](https://github.com/tishka17/sulguk/blob/master/images/problem_telegram.png?raw=True)
+![](https://github.com/reagento/sulguk/blob/master/images/problem_telegram.png?raw=True)
 
 To solve this we can convert HTML to telegram entities with `sulguk`. So that's how it looks now:
 
-![](https://github.com/tishka17/sulguk/blob/master/images/problem_sulguk.png?raw=True)
+![](https://github.com/reagento/sulguk/blob/master/images/problem_sulguk.png?raw=True)
 
 ## Example
 
