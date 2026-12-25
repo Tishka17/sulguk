@@ -32,5 +32,5 @@ cli = [
 sulguk = "sulguk.post_manager.cli:cli"
 
 [project.urls]
-"Homepage" = "https://github.com/tishka17/sulguk"
-"Bug Tracker" = "https://github.com/tishka17/sulguk/issues"
+"Homepage" = "https://github.com/reagento/sulguk"
+"Bug Tracker" = "https://github.com/reagento/sulguk/issues"
