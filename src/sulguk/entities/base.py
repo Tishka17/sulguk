@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional
 
 from sulguk.data import MessageEntity
-from sulguk.render import State
+from sulguk.render.state import EntityRange, State
 
 
 class Entity(ABC):
@@ -56,11 +56,12 @@ class DecoratedEntity(Group):
         raise NotImplementedError
 
     def render(self, state: State) -> None:
-        offset = state.canvas.size
+        start = state.canvas.position
         super().render(state)
+        offset = start.offset
         entity = self._get_entity(offset, state.canvas.size - offset)
         if entity:
-            state.entities.append(entity)
+            state.ranges.append(EntityRange(entity, state.canvas.position))
 
     def render_list_start(self, state: State) -> bool:
         self.render(state)

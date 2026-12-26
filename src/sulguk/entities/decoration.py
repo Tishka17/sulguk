@@ -99,7 +99,7 @@ class Paragraph(Group):
     block: bool = True
 
     def render(self, state: State) -> None:
-        state.canvas.add_empty_line()
+        state.canvas.add_empty_line(paragraph_start=True)
         super().render(state)
         state.canvas.add_empty_line()
 
