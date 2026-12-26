@@ -182,3 +182,20 @@ def test_blockquote_list_item_keeps_entity():
     assert result.entities == [
         MessageEntity(type="blockquote", offset=3, length=5),
     ]
+
+
+def test_ordered_list_letters_wrap_after_z():
+    result = transform_html(
+        '<ol type="A" start="25"><li>a</li><li>b</li><li>c</li>'
+        "<li>d</li></ol>",
+    )
+
+    assert result.text == "Y. a\nZ. b\nAA. c\nAB. d\n"
+
+
+def test_ordered_list_letters_multiple_of_26():
+    result = transform_html(
+        '<ol type="a" start="51"><li>a</li><li>b</li><li>c</li></ol>',
+    )
+
+    assert result.text == "ay. a\naz. b\nba. c\n"
