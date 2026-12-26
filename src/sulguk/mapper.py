@@ -1,11 +1,14 @@
 import urllib.parse
+from datetime import datetime, timezone
 from functools import cached_property, partial
 from typing import Any, Callable, List, Optional, ParamSpec, Tuple
 
+from .data import LANG_CLASS_PREFIX
 from .entities import (
     Blockquote,
     Bold,
     Code,
+    DateTime,
     Emoji,
     Entity,
     Group,
@@ -42,8 +45,6 @@ OL_FORMAT = {
     "I": NumberFormat.ROMAN_UPPER,
 }
 
-LANG_CLASS_PREFIX = "language-"
-
 
 class Mapper:
     def __init__(self, base_url: str | None = None):
@@ -73,6 +74,8 @@ class Mapper:
             "code": self._get_code,
             "span": self._get_span,
             "tg-emoji": self._get_tg_emoji,
+            "tg-time": self._get_tg_time,
+            "time": self._get_time,
             "tg-spoiler": self._adapt_factory(Spoiler),
             "pre": self._get_pre,
             "blockquote": self._get_blockquote,
@@ -88,9 +91,16 @@ class Mapper:
 
         # special
         update_map(("meta", "link"), self._adapt_factory(lambda: None))
-        update_map(("html", "noscript", "body"), group_f)
+        update_map(("html", "body"), group_f)
         update_map(
-            ("head", "script", "style", "template", "title"),
+            (
+                "head",
+                "script",
+                "style",
+                "template",
+                "title",
+                "noscript",
+            ),
             self._adapt_factory(Stub),
         )
         # normal
@@ -105,7 +115,7 @@ class Mapper:
             ("div", "footer", "header", "main", "nav", "section"),
             self._adapt_factory(Group, block=True),
         )
-        update_map(("output", "data", "time"), group_f)
+        update_map(("output", "data"), group_f)
         update_map(("p", "summary"), self._adapt_factory(Paragraph))
         update_map(("u", "ins"), self._adapt_factory(Underline))
 
@@ -188,10 +198,7 @@ class Mapper:
     def _get_ol(self, attrs: Attrs) -> EntityPair:
         inner = None
         start = self._find_attr("start", attrs)
-        if not start:
-            start = 1
-        else:
-            start = int(start)
+        start = int(start) if start else None
 
         is_reversed = self._find_attr("reversed", attrs, ...)
 
@@ -304,6 +311,50 @@ class Mapper:
         else:
             return inner, Group()
 
+    def _get_tg_time(self, attrs: Attrs) -> EntityPair:
+        inner = None
+        raw_unix = self._find_attr("unix", attrs).strip()
+        if not raw_unix:
+            return inner, Group()
+        try:
+            unix_time = int(raw_unix)
+        except ValueError:
+            return inner, Group()
+        fmt = self._find_attr("format", attrs).strip()
+        return inner, DateTime(
+            unix_time=unix_time,
+            date_time_format=fmt or None,
+        )
+
+    def _get_time(self, attrs: Attrs) -> EntityPair:
+        inner = None
+        unix_time = _parse_html_datetime(
+            self._find_attr("datetime", attrs),
+        )
+        if unix_time is None:
+            return inner, Group()
+        fmt = self._find_attr("format", attrs).strip()
+        return inner, DateTime(
+            unix_time=unix_time,
+            date_time_format=fmt or None,
+        )
+
 
 def _add_map_keys(map, keys, default):
     map.update(dict.fromkeys(keys, default))
+
+
+def _parse_html_datetime(value: str) -> Optional[int]:
+    value = value.strip()
+    if not value:
+        return None
+    # Python 3.10 doesn't support the Z suffix in fromisoformat
+    if value.endswith(("Z", "z")):
+        value = value[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return int(dt.timestamp())

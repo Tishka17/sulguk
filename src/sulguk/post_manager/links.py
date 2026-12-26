@@ -62,10 +62,7 @@ def parse_link(link: str) -> Link:
 
 
 def unparse_link(link: Link) -> str:
-    if isinstance(link.group_id, str):
-        group_id = link.group_id.lstrip("@")
-    else:
-        group_id = link.group_id
+    group_id = str(link.group_id).lstrip("@")
     result = f"https://t.me/{group_id}/"
     if link.post_id:
         result += f"{link.post_id}"
@@ -75,12 +72,12 @@ def unparse_link(link: Link) -> str:
 
 
 def make_link(
-        chat: Chat,
-        message: Optional[Message] = None,
-        comment: Optional[Message] = None,
+    chat: Chat,
+    message: Optional[Message] = None,
+    comment: Optional[Message] = None,
 ) -> Link:
     link = Link(
-        group_id=chat.username,
+        group_id=chat.username or chat.id,
     )
     if message:
         link.post_id = message.message_id

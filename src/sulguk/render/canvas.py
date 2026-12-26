@@ -1,4 +1,5 @@
 import re
+from dataclasses import dataclass
 from enum import Enum, auto
 
 
@@ -33,22 +34,41 @@ def fix_text_pre(text: str, trim_start: bool) -> str:
     return text
 
 
+@dataclass(slots=True)
+class Position:
+    offset: int
+
+
 class Canvas:
     def __init__(self):
         self.text = ""
         self.size = 0
+        self._position: Position | None = None
+        self._at_paragraph_start = False
         self.indent = 0
         self.state = State.START
         self.text_mode = TextMode.NORMAL
         self.text_transformation = None
 
+    @property
+    def position(self) -> Position:
+        """Spans at the same UTF-16 offset share a position until we append."""
+        if self._position is None:
+            self._position = Position(self.size)
+        return self._position
+
     def _trim_last_space(self):
-        if not self.state == State.SPACE:
-            return
+        if self.state is State.SPACE:
+            self._trim_last_whitespace()
+
+    def _trim_last_whitespace(self):
         self.text = self.text[:-1]
         self.size -= 1
+        if self._position is not None:
+            self._position.offset = self.size
 
     def _add_text_raw(self, text: str):
+        self._position = None
         self.text += text
         self.size += len(text.encode("utf-16-le")) // 2
 
@@ -83,7 +103,12 @@ class Canvas:
         self._add_text_raw("\n")
         self.state = State.NEW_LINE
 
-    def add_empty_line(self):
+    def add_empty_line(self, *, paragraph_start: bool = False):
+        if self._at_paragraph_start and self.state is State.NEW_LINE:
+            # The paragraph gap already accounts for one blank line.
+            self._trim_last_whitespace()
+            self.state = State.EMPTY_LINE
+        self._at_paragraph_start = paragraph_start
         if self.state in (State.EMPTY_LINE, State.START):
             return
         elif self.state == State.NEW_LINE:
@@ -99,19 +124,22 @@ class Canvas:
         if self.text_mode is TextMode.NORMAL:
             text = fix_text_normal(
                 text=text,
-                trim_start=self.state in (
-                    State.START, State.NEW_LINE, State.EMPTY_LINE, State.SPACE,
+                trim_start=self.state
+                in (
+                    State.START,
+                    State.NEW_LINE,
+                    State.EMPTY_LINE,
+                    State.SPACE,
                 ),
             )
         elif self.text_mode is TextMode.PRE:
             text = fix_text_pre(
                 text=text,
-                trim_start=self.state in (
-                    State.EMPTY_LINE,
-                ),
+                trim_start=self.state in (State.EMPTY_LINE,),
             )
         if not text:
             return
+        self._at_paragraph_start = False
         self._add_indent()
         self._add_text_raw(text)
         if text.endswith(" "):

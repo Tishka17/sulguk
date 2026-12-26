@@ -4,15 +4,14 @@ Sulguk - HTML to telegram entities converter
 
 [![PyPI version](https://badge.fury.io/py/sulguk.svg)](https://badge.fury.io/py/sulguk)
 [![downloads](https://img.shields.io/pypi/dm/sulguk.svg)](https://pypistats.org/packages/sulguk)
-[![license](https://img.shields.io/github/license/Tishka17/sulguk.svg)](https://github.com/Tishka17/sulguk/blob/master/LICENSE)
+[![license](https://img.shields.io/github/license/reagento/sulguk.svg)](https://github.com/reagento/sulguk/blob/master/LICENSE)
 
 
 Need to deliver formatted content to your bot clients?
 Having a hangover after trying to fit HTML into telegram?
 Beautifulsoup is too complicated and not helping with messages?
 
-Try `sulguk` (술국, a hangover
-soup) - [delivered since 1800s](https://en.wikipedia.org/wiki/Food_delivery).
+Try `sulguk` (술국, a hangover soup) - [delivered since 1800s](https://en.wikipedia.org/wiki/Food_delivery).
 
 ## Problem
 
@@ -25,7 +24,7 @@ Telegram supports `parse_mode="html"`, but:
 Let's imagine we have HTML like this:
 
 ```html
-<b>This is a demo of <a href="https://github.com/tishka17/sulguk">Sulguk</a></b>
+<b>This is a demo of <a href="https://github.com/reagento/sulguk">Sulguk</a></b>
 
   <u>Underlined</u>
   <i>Italic</i>
@@ -34,15 +33,15 @@ Let's imagine we have HTML like this:
 
 This is how it is rendered in browser (expected behavior):
 
-![](https://github.com/tishka17/sulguk/blob/master/images/problem_browser.png?raw=True)
+![](https://github.com/reagento/sulguk/blob/master/images/problem_browser.png?raw=True)
 
 But this is how it is rendered in Telegram with `parse_mode="html"`:
 
-![](https://github.com/tishka17/sulguk/blob/master/images/problem_telegram.png?raw=True)
+![](https://github.com/reagento/sulguk/blob/master/images/problem_telegram.png?raw=True)
 
 To solve this we can convert HTML to telegram entities with `sulguk`. So that's how it looks now:
 
-![](https://github.com/tishka17/sulguk/blob/master/images/problem_sulguk.png?raw=True)
+![](https://github.com/reagento/sulguk/blob/master/images/problem_sulguk.png?raw=True)
 
 ## Example
 
@@ -109,6 +108,31 @@ await bot.send_message(
 )
 ```
 
+## Rich messages (Bot API 10.1+)
+
+`transform_rich` makes an `InputRichMessage` for
+[`sendRichMessage`](https://core.telegram.org/bots/api#rich-message-formatting-options)
+from the HTML (aiogram 3.31+):
+
+```python
+from sulguk import transform_rich
+
+await bot.send_rich_message(
+    chat_id=CHAT_ID,
+    rich_message=transform_rich(raw_html, mode="html"),
+)
+```
+
+* `mode="html"` (default) - normalizes HTML to Telegram rich HTML
+* `mode="blocks"` - converts HTML to `InputRichBlock*` structures
+
+Alternatively, let the middleware process every rich message. Do not combine it
+with `transform_rich`:
+
+```python
+bot.session.middleware(AiogramSulgukMiddleware(rich="blocks"))  # or "html"
+```
+
 ## Supported tags:
 
 For all supported tags unknown attributes are ignored as well as unknown classes.
@@ -126,6 +150,7 @@ Unsupported tags are raising an error.
 * `<code>` - an inline preformatted element. 
 * `<details>` - rendered as an expandable blockquote
 * `<summary>` - treated as a paragraph, typically used as first child of `<details>` for the heading
+* `<tg-time unix="1647531900" format="wDT">...</tg-time>` - a date-time entity with optional `format` (`r`, `w`, `d`, `D`, `t`, `T` combinations)
 
 **Note:** In standard Telegram HTML you can set a preformatted text language nesting `<code class="language-<name>">` in `<pre>` tag. This works when it is an only child. But any additional symbol outside of `<code>` breaks it.
 The same behavior is supported in sulguk. Otherwise, you can set the language on `<pre>` tag itself.
@@ -147,23 +172,23 @@ The same behavior is supported in sulguk. Otherwise, you can set the language on
 * `<blockquote>` - a block quote. Like a paragraph with indentation
 * `<blockquote expandable>` - a block quote with expandable
 * `<h1>`-`<h6>` - text headers, styled using available telegram options
-* `<noscirpt>` - contents is shown as not scripting is supported
 * `<cite>`, `<var>` - italic
 * `<progress>`, `<meter>` are rendered using emoji (🟩🟩🟩🟨⬜️⬜️)
 * `<kbd>`, `<samp>` - preformatted text
 * `<img>` - as a link with picture emoji before. `alt` text is used if provided.
 * `<tt>` - as italic text
 * `<input>` - as symbols ✅⬜️(checkbox), 🔘⚪️(radio) or `_______`/value in other cases
+* `<time datetime="2024-01-01T12:00:00Z">` - converts an ISO 8601 datetime to a date-time entity, optional `format` attribute is supported
 
 #### Tags which are treated as block elements (like `<div>`):
 `<footer>`, `<header>`, `<main>`, `<nav>`, `<section>`
 
 #### Tags which are treated as inline elements (like `<span>`):
-`<html>`, `<body>`, `<output>`, `<data>`, `<time>`
+`<html>`, `<body>`, `<output>`, `<data>`
 
 #### Tags which contents is ignored:
 
-`<head>`, `<link>`, `<meta>`, `<script>`, `<style>`, `<template>`, `<title>`
+`<head>`, `<link>`, `<meta>`, `<noscript>`, `<script>`, `<style>`, `<template>`, `<title>`
 
 
 ## Command line utility for channel management
@@ -189,4 +214,17 @@ sulguk send @chat_id file.html
 
 ```shell
 sulguk edit 'https://t.me/channel/1?comment=42' file.html
+```
+
+### Rich posts and comments
+
+Add `--rich` after the filenames to send or edit a rich message.
+`--rich` and `--rich html` use Telegram rich HTML. Use `--rich blocks` to
+convert the same HTML files to blocks. The selected mode applies to the post
+and all its comments. Without `--rich`, the CLI sends text with entities.
+
+```shell
+sulguk send @channel post.html comment.html --rich
+sulguk send @channel post.html --rich blocks --base-url https://example.com/
+sulguk edit 'https://t.me/channel/1?comment=42' comment.html --rich html
 ```

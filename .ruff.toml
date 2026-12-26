@@ -22,6 +22,10 @@ ignore = [
     "RUF001",
 ]
 
+[lint.per-file-ignores]
+"example*.py" = ["ASYNC230", "T201"]
+"tests/ui/*.py" = ["T201"]
+
 [lint.isort]
 no-lines-before = ["local-folder"]
 

@@ -11,6 +11,7 @@ __pycache__/
 /dist
 /build
 *.egg
+src/sulguk/_version.py
 
 .pytest_cache/
 .tox/

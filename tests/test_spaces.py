@@ -1,6 +1,7 @@
 import pytest
 
 from sulguk import transform_html
+from sulguk.data import MessageEntity
 
 SPACES_SPAN_HTML = """
 1    <span>2</span> <span>   3<span>    </span>    </span>
@@ -46,20 +47,46 @@ PRE_P_HTML = "<p>1</p>\n<pre>\n    2</pre>"
 PRE_P_PLAIN = "1\n\n    2\n\n"
 
 
-@pytest.mark.parametrize("html, plain, name", [
-    (SPACES_SPAN_HTML, SPACES_SPAN_PLAIN, "span"),
-    (PARAGRAPH_HTML, PARAGRAPH_PLAIN, "p"),
-    (HEADERS_HTML, HEADERS_PLAIN, "h"),
-    (BR_HTML, BR_PLAIN, "br"),
-    (SPACES_HTML_1, SPACES_PLAIN_1, "space1"),
-    (SPACES_HTML_2, SPACES_PLAIN_2, "space2"),
-    (SPACES_HTML_3, SPACES_PLAIN_3, "space3"),
-    (SPACES_HTML_4, SPACES_PLAIN_4, "space4"),
-    (PRE_HTML, PRE_PLAIN, "pre"),
-    (PRE_P_HTML, PRE_P_PLAIN, "pre p"),
-])
+@pytest.mark.parametrize(
+    "html, plain, name",
+    [
+        (SPACES_SPAN_HTML, SPACES_SPAN_PLAIN, "span"),
+        (PARAGRAPH_HTML, PARAGRAPH_PLAIN, "p"),
+        (HEADERS_HTML, HEADERS_PLAIN, "h"),
+        (BR_HTML, BR_PLAIN, "br"),
+        ("<p>A</p><p><br></p><p>B</p>", "A\n\nB\n\n", "blank p"),
+        ("A<p><br></p><p> <br> </p>B", "A\n\nB", "blank paragraphs"),
+        ("A<p><br><br></p>B", "A\n\n\nB", "two breaks"),
+        ("A<p>X<br></p>B", "A\n\nX\n\nB", "trailing br"),
+        ("<p><br></p><p>A</p><p><br></p>", "A\n\n", "blank edges"),
+        (SPACES_HTML_1, SPACES_PLAIN_1, "space1"),
+        (SPACES_HTML_2, SPACES_PLAIN_2, "space2"),
+        (SPACES_HTML_3, SPACES_PLAIN_3, "space3"),
+        (SPACES_HTML_4, SPACES_PLAIN_4, "space4"),
+        (PRE_HTML, PRE_PLAIN, "pre"),
+        (PRE_P_HTML, PRE_P_PLAIN, "pre p"),
+    ],
+)
 def test_spaces(html, plain, name):
     result = transform_html(html)
     assert result.text == plain, (
         f"Expected text {plain!r}, but got {result.text!r}"
     )
+
+
+def test_empty_formatting_after_trimming():
+    result = transform_html(
+        'A<b></b><i> </i><p><u><tg-time unix="5"><br></tg-time></u></p>B',
+    )
+    assert result.text == "A\n\nB"
+    assert result.entities == []
+
+
+def test_paragraph_breaks_with_formatting():
+    result = transform_html("😀<p><b><br></b><i>B </i><u><br></u></p>")
+    assert result.text == "😀\n\n\nB\n\n"
+    assert result.entities == [
+        MessageEntity(type="bold", offset=4, length=1),
+        MessageEntity(type="italic", offset=5, length=1),
+        MessageEntity(type="underline", offset=6, length=1),
+    ]
