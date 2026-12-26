@@ -14,9 +14,7 @@ class DateTime(DecoratedEntity):
         self,
         offset: int,
         length: int,
-    ) -> Optional[MessageEntity]:
-        if not length:
-            return None
+    ) -> MessageEntity:
         entity = MessageEntity(
             type="date_time",
             offset=offset,
