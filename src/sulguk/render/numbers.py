@@ -35,8 +35,8 @@ def to_roman(value: int) -> str:
 def to_letters(value: int) -> str:
     result = ""
     while value > 0:
-        value, y = divmod(value, len(ascii_uppercase))
-        result += ascii_uppercase[y - 1]
+        value, y = divmod(value - 1, len(ascii_uppercase))
+        result += ascii_uppercase[y]
     return result[::-1]
 
 
