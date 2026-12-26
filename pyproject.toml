@@ -1,5 +1,8 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = [
+    "setuptools==84.0.0",
+    "setuptools-scm[simple]==10.2.1",
+]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
@@ -7,7 +10,7 @@ package-dir = { "" = "src" }
 
 [project]
 name = "sulguk"
-version = "0.11.1"
+dynamic = ["version"]
 authors = [
     { name = "Andrey Tikhonov", email = "17@itishka.org" },
 ]
@@ -34,3 +37,21 @@ sulguk = "sulguk.post_manager.cli:cli"
 [project.urls]
 "Homepage" = "https://github.com/reagento/sulguk"
 "Bug Tracker" = "https://github.com/reagento/sulguk/issues"
+
+[tool.setuptools_scm]
+version_file = "src/sulguk/_version.py"
+version_file_template = """\
+# This file auto generated!
+# DO NOT EDIT MANUALLY!
+
+version: str = "{version}"
+__version__: str = "{version}"
+
+commit_hash: str = "{scm_version.node}"
+version_timestamp: str = "{scm_version.time}"
+
+tag: str = "{scm_version.tag}"
+branch: str = "{scm_version.branch}"
+commit_date: str = "{scm_version.node_date}"
+commit_count_since_tag: int = {scm_version.distance}
+"""
