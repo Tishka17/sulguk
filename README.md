@@ -108,6 +108,32 @@ await bot.send_message(
 )
 ```
 
+## Text operators
+
+`RenderResult` supports slicing and concatenation while keeping Telegram
+entities consistent:
+
+```python
+from sulguk import transform_html
+
+result = transform_html("<b>Hello</b>, <i>world</i>!")
+
+first = result[:3]       # "Hel", the bold entity is clipped to 3 chars
+second = result[3:]      # "lo, world!", entities are recalculated
+combined = first + second  # "Hello, world!" with the same formatting
+```
+
+* `result[start:stop]` or `result.cut(start, stop)` returns a new
+  `RenderResult` with the sliced text. Entities crossing the cut borders are
+  clipped, and entities outside the slice are dropped. Indices are Python
+  string indices; entity offsets and lengths are recalculated in UTF-16 code
+  units. Only slices with step `1` (or no step) are supported.
+* `first + second` or `first.concat(second)` returns a new `RenderResult` with
+  the joined text. Offsets of entities from the second part are shifted by the
+  UTF-16 length of the first part's text.
+
+Operators never mutate their operands.
+
 ## Rich messages (Bot API 10.1+)
 
 `transform_rich` makes an `InputRichMessage` for
